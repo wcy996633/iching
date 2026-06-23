@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#2c2416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="易经占卜">
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuaYk+e7j+WNs+S8gCIsCiAgInNob3J0X25hbWUiOiAi5Y2z5LyAIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmNWYwZTYiLAogICJ0aGVtZV9jb2xvciI6ICIjMmMyNDE2IiwKICAibGFuZyI6ICJ6aC1DTiIsCiAgImljb25zIjogW10KfQ==">
+<title>🪙 易经占卜</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f0e6;--ink:#2c2416;--red:#b5343a;--gold:#b8860b;--gold-light:#d4a745;
+  --line-yang:#2c2416;--line-yin-bg:#e8e0d0;--card-bg:#faf7f2;--muted:#8b7d6b;
+  --radius:12px;--shadow:0 2px 16px rgba(44,36,22,.08);
+  --font-cn:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun",serif;
+}
+body{
+  font-family:var(--font-cn);background:var(--bg);color:var(--ink);
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:16px;padding-bottom:env(safe-area-inset-bottom,24px);
+}
+.app{max-width:480px;width:100%}
+/* Header */
+.header{text-align:center;padding:20px 0 12px}
+.header h1{font-size:28px;letter-spacing:4px;font-weight:700}
+.header .sub{font-size:13px;color:var(--muted);margin-top:4px}
+/* Screen management */
+.screen{display:none}
+.screen.active{display:block}
+/* ===== SCREEN: HOME ===== */
+.home-actions{display:flex;flex-direction:column;gap:12px;margin:24px 0}
+.btn{
+  display:block;width:100%;padding:16px 24px;border:none;border-radius:var(--radius);
+  font-family:var(--font-cn);font-size:18px;font-weight:600;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;letter-spacing:2px;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
+.btn-secondary{background:var(--card-bg);color:var(--ink);border:1.5px solid var(--ink);box-shadow:var(--shadow)}
+.btn-ghost{background:transparent;color:var(--muted);font-size:15px;padding:12px}
+.domain-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.domain-chip{
+  display:flex;align-items:center;gap:6px;padding:12px 14px;
+  background:var(--card-bg);border:1.5px solid #ddd6c8;border-radius:var(--radius);
+  font-family:var(--font-cn);font-size:15px;cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.domain-chip.active{border-color:var(--red);background:#fdf2f2;color:var(--red);font-weight:600}
+.domain-chip .icon{font-size:20px}
+/* ===== SCREEN: CAST ===== */
+.cast-header{text-align:center;padding:16px 0}
+.cast-header .round{font-size:15px;color:var(--muted);margin-bottom:8px}
+.cast-header .prompt{font-size:22px;font-weight:600;letter-spacing:2px}
+.coins-area{display:flex;justify-content:center;gap:20px;margin:28px 0 20px;min-height:130px;align-items:center;flex-wrap:wrap}
+.coin{
+  width:88px;height:88px;border-radius:50%;position:relative;
+  transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);
+  cursor:default;
+}
+.coin.flipping{animation:coinFlip .8s ease-out}
+.coin .face{
+  position:absolute;inset:0;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;font-weight:900;gap:2px;
+}
+.coin .face .symbol{font-size:36px;line-height:1}
+.coin .face .label{font-size:18px;letter-spacing:2px}
+.coin .heads{
+  background:linear-gradient(135deg,#ffe680 0%,#f0c040 30%,#c8960c 70%,#a07808 100%);
+  color:#4a2800;border:3px solid #8b6914;
+}
+.coin .tails{
+  background:linear-gradient(135deg,#c8b890 0%,#a89870 40%,#7a6a48 100%);
+  color:#2a1a08;border:3px solid #6b5b3a;transform:rotateY(180deg);
+}
+.coin.result-heads .heads{box-shadow:0 0 24px rgba(200,160,20,.6),inset 0 0 12px rgba(255,255,200,.3)}
+.coin.result-tails .tails{box-shadow:0 0 24px rgba(120,100,60,.5),inset 0 0 12px rgba(200,200,180,.2)}
+@keyframes coinFlip{
+  0%{transform:rotateY(0) rotateX(0)}
+  25%{transform:rotateY(180deg) rotateX(15deg)}
+  50%{transform:rotateY(360deg) rotateX(0)}
+  75%{transform:rotateY(540deg) rotateX(-10deg)}
+  100%{transform:rotateY(720deg) rotateX(0)}
+}
+.toss-result{text-align:center;font-size:17px;font-weight:600;margin:10px 0;min-height:28px}
+.toss-detail{text-align:center;font-size:14px;color:var(--muted);margin:4px 0}
+.shake-hint{text-align:center;font-size:13px;color:var(--red);margin:12px 0;animation:pulse 1.5s ease-in-out infinite;letter-spacing:1px}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.cast-btn-area{display:flex;gap:12px;margin:16px 0}
+/* ===== SCREEN: HEXAGRAM RESULT ===== */
+.hexagram-display{padding:20px 0}
+.hex-pair{display:flex;justify-content:center;gap:40px;margin:20px 0}
+.hex-col{text-align:center}
+.hex-col .label{font-size:13px;color:var(--muted);margin-bottom:10px;letter-spacing:1px}
+.hex-col .name{font-size:24px;font-weight:700;letter-spacing:3px;margin-bottom:4px}
+.hex-col .pinyin{font-size:13px;color:var(--muted);margin-bottom:12px}
+.hex-lines{display:flex;flex-direction:column-reverse;gap:4px;align-items:center}
+.hex-line{
+  width:80px;height:10px;border-radius:5px;transition:all .3s
+}
+.hex-line.yang{background:var(--line-yang);width:80px}
+.hex-line.yin{background:var(--line-yin-bg);border:2px solid var(--line-yang);width:80px;display:flex;justify-content:center}
+.hex-line.yin::after{content:"";display:block;width:28px;height:6px;background:transparent;border-left:2px solid var(--line-yang);border-right:2px solid var(--line-yang)}
+.hex-line.changing{position:relative}
+.hex-line.changing::before{
+  content:"⚊";position:absolute;right:-24px;color:var(--red);font-size:16px;font-weight:700
+}
+.hex-line.changing.yin::before{content:"⚋";right:-24px}
+.arrow-between{display:flex;align-items:center;font-size:28px;color:var(--red)}
+/* Interpretation */
+.interp-section{margin-top:24px}
+.interp-section h3{font-size:17px;letter-spacing:2px;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
+.interp-block{background:var(--card-bg);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.interp-block .label{font-size:13px;color:var(--red);font-weight:600;margin-bottom:6px;letter-spacing:1px}
+.interp-block .text{font-size:15px;line-height:1.8}
+.judge-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card-bg);border-radius:var(--radius);margin-bottom:16px}
+.judge-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.judge-dot.good{background:#4a8c5c}
+.judge-dot.neutral{background:#b8860b}
+.judge-dot.caution{background:#b5343a}
+.judge-label{font-size:15px;font-weight:600;letter-spacing:1px}
+.changing-lines-info{margin:16px 0}
+.changing-line-item{padding:12px;margin-bottom:8px;background:#fef9f0;border-left:3px solid var(--red);border-radius:0 var(--radius) var(--radius) 0}
+.changing-line-item .pos{font-size:12px;color:var(--red);font-weight:600}
+/* Extra hexagrams */
+.extra-hexagrams{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.extra-tag{font-size:12px;padding:4px 10px;background:var(--card-bg);border-radius:20px;color:var(--muted);letter-spacing:1px}
+/* ===== BUTTOM BAR ===== */
+.bottom-bar{display:flex;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid #ddd6c8}
+/* Footer */
+.footer{text-align:center;padding:24px 0;font-size:12px;color:var(--muted);letter-spacing:1px}
+/* Toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);padding:12px 24px;border-radius:24px;font-size:16px;letter-spacing:2px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+/* Responsive */
+@media(min-width:600px){
+  .app{max-width:520px}
+  .coin{width:80px;height:80px}
+  .hex-line,.hex-line.yang,.hex-line.yin{width:100px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="footer">🪙 易经占卜 · 心诚则灵</div>
+<script>
+// ============================================================
+// 易经占卜 PWA — 单文件应用
+// ============================================================
+
+// ==================== 八卦系统 ====================
+const TRIGRAMS = {
+  '乾': {name:'乾', symbol:'☰', element:'金', nature:'天', direction:'西北', attribute:'健',
+    domains:{
+      career:'此卦象天行刚健，事业正当大有可为之时。宜主动出击、勇于担当，以领导者的姿态开创新局。贵人运旺盛，上级或权威人士会给予支持。但需注意：乾道变化，各正性命——高位之后亦有风险，功成之时当思退路。整体而言，这是创业、晋升、拓展业务的大好时机，宜大刀阔斧。',
+      love:'天性刚健，感情中你往往占据主动。男性示爱直接坦荡，女性则独立自强。当前感情运势明朗，单身者有望遇到志同道合之人；已有伴侣者关系稳固，但需注意不要过于强势，给对方留有温柔的空间。真诚与责任感是你最大的魅力。',
+      wealth:'财运亨通，正财尤为得力。乾为天，天道酬勤，你的努力将获得丰厚回报。事业上的成就直接带来财富增长，薪资、奖金、投资收益可期。但乾卦亦提醒：亢龙有悔——切忌贪婪冒进，见好就收方为上策。',
+      health:'体质偏阳，元气充沛，整体健康状况良好。需注意头部、肺部及上呼吸道保养。乾为天，天气变化时注意防风保暖。精神状态积极向上，但过度劳累可能引发头痛或失眠，建议劳逸结合，保持规律作息。',
+      study:'学业运势极佳，领悟力强，有举一反三之能。乾为天，象征卓越与至高成就，考试、升学、深造皆有利。但需戒骄戒躁，保持谦虚进取之心。设定高目标并全力以赴，金榜题名可期。',
+      family:'乾在家庭中代表父亲或男性长辈，象征威严与责任。家中掌舵人运势强盛，家庭大事决策果断有力。但刚健过度则显专制，需注意倾听家人意见，以柔克刚。家宅整体安稳，若有搬迁或装修计划，此时推进顺利。',
+      social:'你身边有贵人，他们地位较高或经验丰富，能在关键时刻给予指引和支持。乾为天，你的社交圈向上扩展，结识之人多有实力与影响力。但需以诚相待，不可势利。你自身亦是他人眼中的可靠之人，一言九鼎。',
+      travel:'出行运势强健，远行大吉。乾为天，天道运行不息，旅途顺畅，尤其利于商务出行或远距离旅行。方向以西北为佳。但需注意：飞龙在天之后便是亢龙有悔，旅途不可过度奔波，劳逸结合为宜。'
+    }},
+  '坤': {name:'坤', symbol:'☷', element:'土', nature:'地', direction:'西南', attribute:'顺',
+    domains:{
+      career:'坤为地，厚德载物。事业上宜采取稳健、包容、辅助的策略。你不必急于出人头地，踏实做好眼前之事，以德服人，以勤补拙，自然会得到认可。当前阶段，做一名优秀的执行者和协作者比当领导者更为有利。先迷后得主——起初可能迷茫，但找到方向后便会顺利。',
+      love:'地势坤，以柔克刚。感情中你温柔包容，善解人意，是理想的伴侣。单身者以柔顺之姿吸引异性，不宜急于表白，静待缘分自来。已有伴侣者，你以包容维系关系，家庭和谐美满。但需注意不过分迁就，保持自我底线。',
+      wealth:'坤主承载，财运稳定持久。正财稳健，偏财不宜投机。如同大地积累养分，你的财富增长靠长期积累而非一夜暴富。不动产、储蓄、长期投资皆有利。利西南方向，与此方位相关的机遇可多加关注。',
+      health:'坤属土，对应脾胃、消化系统。整体健康平稳，但需注意饮食规律，避免暴饮暴食或思虑过度伤脾。女性需关注妇科保养。坤德在养，适度运动如散步、瑜伽最为合适。保持平和心态即是养生良方。',
+      study:'学业如坤土积累，厚积薄发。你学东西可能不快，但胜在扎实持久。宜勤奋用功，日积月累，不可投机取巧。适合基础学科或需要耐心沉淀的领域。考试发挥稳定，脚踏实地者终有所成。',
+      family:'坤为母，代表家庭中的女性长辈或母亲角色。家宅安宁，如大地般承载包容。母亲或女主人是家庭的稳定核心。当前家运平顺，若有家庭矛盾，以宽容化解最为有效。适合添置家居、装修、购置房产。',
+      social:'你交友以宽厚真诚为本，朋友虽不多但皆为真心之交。坤德利他，你乐于助人且不求回报，因此积累了深厚的人脉基础。社交中你低调谦和，不争不抢，反而赢得尊重。近西南方之人对你多有助益。',
+      travel:'出行宜平稳，不宜冒险远行。坤为地，宜守不宜远游。短途出行顺利，长途则需做好充分准备。方向以西南为佳。旅行中保持低调谨慎，不赶时间，不急不躁，旅途自然平安顺遂。'
+    }},
+  '震': {name:'震', symbol:'☳', element:'木', nature:'雷', direction:'东', attribute:'动',
+    domains:{
+      career:'震为雷，春雷乍响，万象更新。事业面临重大变动或突破的契机！你可能正处在跳槽、创业、转行的关口，或是有突如其来的机会降临。震卦鼓励你勇敢行动，不要犹豫。虽然变动带来不安，但也带来新生。恐惧修省——在变化中反省自身，方能行稳致远。',
+      love:'震雷之动，感情来势迅猛。单身者可能一见钟情，感情发展迅速如电光石火。但震动也意味着不稳定——激情来得快去得也快，需要用心经营才能长久。已有伴侣者，关系中可能有突发状况（惊喜或冲突），需要灵活应对。保持真诚，笑言哑哑——放下包袱轻松面对。',
+      wealth:'财运波动较大。震为动，财富可能突然增长（如意外之财、投资回报），也可能有意料之外的开支。利抓住突发机遇，但不宜追涨杀跌。东方或与木属性相关的行业（文化、教育、医疗）有利。保持灵活，随时调整财务策略。',
+      health:'震属木，对应肝脏、神经系统。注意情绪管理，避免焦虑、易怒。作息不规律或压力过大可能引发头痛、失眠。但震卦亦主生机，身体自我修复能力强，只要及时调整，很快能恢复活力。适度运动有助于疏解压力。',
+      study:'学业有突发猛进之象。可能突然开窍，或遇到良师点拨，成绩大幅提升。适合学习需要灵感和创造力的领域。但震为动，注意力容易分散，需刻意训练专注力。考试可能有意外之喜，但仍需扎实准备。',
+      family:'震为长子，家中有活力与变动。可能是长子或年轻男性有重要变化（升学、工作、婚姻等）。家中气氛活跃，偶有争执但无伤大雅。适合推动积压已久的家务事，春雷一动，万物更新。',
+      social:'你在社交圈中引人注目，言行举止可能引发关注或震动。新朋友的出现带来新的机遇和视角。但震为惊，有时人际中会有突如其来的冲突或误会。保持坦荡真诚，震动过后留下的是真正的朋友。',
+      travel:'出行有突发之象——临时决定出行或行程突然改变。震为雷，速度与变动是主题。出行顺利但节奏快，宜轻装简行。方向以东方为佳。旅途中可能遇到意外的惊喜或机遇，保持开放心态。'
+    }},
+  '巽': {name:'巽', symbol:'☴', element:'木', nature:'风', direction:'东南', attribute:'入',
+    domains:{
+      career:'巽为风，无孔不入。事业上宜采取渗透、沟通、循序渐进的策略。你不需要硬碰硬，而是以柔克刚，通过细致的沟通和耐心的推进达成目标。巽亦主命令与执行——此时适合服从上级安排，认真执行计划。利见大人，争取与有资源者合作。风口之上，顺势而为。',
+      love:'巽风轻柔，感情如春风化雨，润物无声。你的魅力在于温柔体贴、细致入微。单身者适合通过朋友介绍或日常相处慢慢发展感情，不宜急于求成。已有伴侣者关系如和风拂面，温馨甜蜜。善用沟通化解小摩擦。',
+      wealth:'财运如细水长流，稳步增长。巽为入，钱财来得虽不轰轰烈烈，但胜在持久稳定。适合通过沟通、服务、贸易类工作获取收入。投资宜分散、长期持有。东南方向或与风相关的行业（物流、通讯、文化传播）有利。',
+      health:'巽属木，主呼吸系统、肝胆。需注意季节交替时的感冒、过敏及呼吸道问题。养生之道在于"顺"——顺应节气变化，循序渐进地调理身体。练习深呼吸、太极、八段锦等轻柔运动尤为合适。',
+      study:'学业宜循序渐进，持之以恒。你理解力强，善于消化吸收新知识，尤其适合需要耐心和细致的学习领域。多与他人交流讨论能加速进步。考试成绩稳定，不会大起大落。巽亦为风，保持谦虚好学的态度，知识自然随风而入。',
+      family:'巽为长女，家中有温柔细腻的力量。家庭氛围和睦，沟通顺畅。长女或女性成员在家庭事务中发挥重要作用。家宅整洁有序。若有家庭矛盾，以柔和的沟通方式化解最为有效。适合进行小规模的家居改善。',
+      social:'你善于交际，如风一般八面玲珑，能轻松融入各种圈子。巽为入，你善于倾听和共情，因此人缘极佳。但也需注意不随风倒，保持原则。东南方向之人对你多有助益。此时适合建立新的合作关系。',
+      travel:'出行如顺风而行，顺利舒适。巽为风，旅途轻松灵活，适合短途或商务出行。方向以东南为佳。旅行中不妨随性而行，可能会有意外之喜。行程安排不宜太满，留有余地以应对变化。'
+    }},
+  '坎': {name:'坎', symbol:'☵', element:'水', nature:'水', direction:'北', attribute:'险',
+    domains:{
+      career:'坎为水，亦为险。事业正处于考验期，可能遇到困难、竞争或瓶颈。但坎卦并非凶卦——水流不盈，行险而不失其信。你需要在困境中保持信念和诚信，以坚忍不拔的毅力渡过难关。此时不宜冒进扩张，稳守阵脚、修炼内功方为上策。习坎——把困难当作练习和成长的机会。',
+      love:'感情如水深沉，但也可能有波折。你对感情用心至深，但有时过度患得患失，反而让关系变得沉重。单身者可能在感情中遇到考验——比如暗恋、异地或难言之隐。已有伴侣者，关系需经历一些波折才能更加牢固。坎为水，水主智，以智慧而非情绪处理感情问题。',
+      wealth:'财运如水流动，时进时出，较难守住。坎为险，投资需格外谨慎，尤其避免高风险项目。可能有财务上的波折——收入延迟、意外支出等。但坎亦为水，水能载舟，稳健的现金流管理能帮你渡过难关。北方或水利、物流相关行业有利。',
+      health:'坎属水，对应肾脏、泌尿系统、耳部。需注意腰膝酸软、泌尿系统感染、听力下降等问题。坎为险，身体可能有潜在的健康隐患，建议定期体检。养生重在养肾固本，避免熬夜和过度劳累。多饮水，保持水液代谢畅通。',
+      study:'学业如涉水行舟，需要攻坚克难。你可能遇到学习瓶颈或困难科目，但坎卦鼓励你迎难而上。深入钻研、反复练习是突破的关键。适合需要深度思考和坚韧毅力的学科。考试可能有一定难度，但有准备者终能过关。',
+      family:'坎为中男，代表家中的次子或中年男性。家中可能面临一些困难或考验——经济压力、家人健康、情感沟通等。但坎卦的核心是"维心亨"——只要家人同心，再大的困难也能化解。家宅风水注意北方水位，避免潮湿漏水。',
+      social:'社交中需谨慎，防小人。坎为险，你身边可能存在不可靠之人，或人际关系面临考验。不宜轻信他人，多方求证后再做判断。但也不必过于防御——坎卦说"有孚维心亨"，以真诚之心待人，自然能辨别真假朋友。',
+      travel:'出行有险阻，需格外谨慎。坎为水，水路旅行（乘船、涉水）风险较高，建议避开。陆路出行也需注意安全——检查车辆、关注天气、避免夜间行车。方向以北方为险。但谨慎不代表取消行程，做好万全准备即可。'
+    }},
+  '离': {name:'离', symbol:'☲', element:'火', nature:'火', direction:'南', attribute:'丽',
+    domains:{
+      career:'离为火，光明灿烂。事业正处于上升期，名声、地位有望提升。你在职场中光彩照人，易受关注和赏识。离亦为文化、传媒、教育、艺术相关行业，这些领域尤为有利。但火需依附燃料才能燃烧——你需要找到好的平台和合作伙伴。继明照于四方，持续发光发热。',
+      love:'离火热烈，感情如火般温暖明亮。单身者魅力四射，容易吸引异性注意，桃花运旺盛。已有伴侣者感情炽热甜蜜，但离亦为分离，需注意避免因一时意气用事导致冷战或分开。感情需要持续添柴加火，不可忽冷忽热。保持真诚和温暖是维系感情的关键。',
+      wealth:'财运光明正大，正财稳定。离为火，名声带来财富，你的事业声誉直接转化为经济收益。适合文化、传媒、教育、餐饮、光电等行业的投资。但火需依附——财富增长需要借助平台和团队，不宜单打独斗。南方机遇值得关注。',
+      health:'离属火，对应心脏、眼睛、血液循环。注意心血管健康，避免过度兴奋或焦虑。用眼过度者需定期休息，保护视力。体质偏热，少吃辛辣燥热食物。养生重在清心降火，静坐冥想、听音乐都是不错的调理方式。',
+      study:'学业明朗，领悟力强。离为明，你思路清晰，能快速抓住重点，举一反三。适合需要洞察力和创造力的学科。考试运佳，发挥稳定且可能有超常表现。但需注意专注——火性发散，避免同时涉猎太多方向导致浅尝辄止。',
+      family:'离为中女，代表家中的次女或中年女性。家中气氛温暖明亮，充满活力。中女在家庭事务中发挥重要作用。家风开明，沟通顺畅。但离为火，偶尔可能因小事引发争执，及时沟通即可化解。注意家中防火安全。',
+      social:'你热情开朗，人缘极佳。离火之明让你在人群中备受瞩目，自然吸引朋友和追随者。社交圈活跃，活动邀约不断。但需注意辨别真假朋友——火光明亮之下亦有阴影。以真诚待人，但不轻信，保持适度距离反而让关系更长久。',
+      travel:'出行光明顺利，旅途愉快。离为火，南方之行尤吉。旅途中有温暖人心的际遇——美丽的风景、友善的旅伴。适合文化之旅或阳光海滩类的度假。但注意防暑防晒，火性炎热，旅途不可太过劳累。'
+    }},
+  '艮': {name:'艮', symbol:'☶', element:'土', nature:'山', direction:'东北', attribute:'止',
+    domains:{
+      career:'艮为山，巍然不动。事业适合稳守而非冒进。当前阶段，知止是一种智慧——不是停止进步，而是看清边界，在该停的时候停下来积蓄力量。不宜跳槽或开拓新业务，把现有工作做精做深更为有利。思不出其位，专注于自己的职责，自然会得到认可。',
+      love:'感情如山稳固，专一而坚定。你对感情认真执着，一旦认定便不易动摇。单身者不急不躁，宁缺毋滥，等待真正合适的人。已有伴侣者关系稳定，如山一般扎实可靠。但艮亦为止，感情可能进入平淡期或遇到瓶颈——需要双方共同努力不让关系停滞。',
+      wealth:'财运稳健，如山累积。正财稳定，适合长期储蓄和稳健投资（如不动产、债券）。艮为止，不宜频繁交易或追逐短期收益。守财能力强，但新的赚钱机会可能不多。知足常乐，守住现有的财富基础就是胜利。东北方向机遇值得关注。',
+      health:'艮属土，对应脾胃、关节、骨骼。需注意消化系统保养和关节健康（尤其膝盖、腰椎）。体质偏实，适当控制体重。艮为止，养生之道在于"知止"——饮食有节，劳逸有度，避免过度消耗。爬山、徒步等与山相关的运动最为适合。',
+      study:'学业扎实稳固，基础打得牢。你学东西不快但稳，一旦掌握便不容易忘记。适合需要耐心和积累的学科。艮为止，有时会遇到学习瓶颈感觉停滞不前——此时放下书本稍作休整反而更有帮助。考试发挥稳定，不会大起大落。',
+      family:'艮为少男，代表家中幼子或年轻男性。家庭结构稳定，家人各安其位。少男性格沉稳安静，给家庭带来安定之感。家宅安宁，如同靠山一般给人安全感。若有搬迁或置业计划，选择有山或高地之处为佳。',
+      social:'你交友内敛而真诚，朋友数量不多但质量很高。艮为山，你性格稳重可靠，是朋友眼中的"靠山"。不善于主动社交，但一旦深交便友谊长存。当前社交圈稳定，不必强求拓展人脉。艮止——远离酒肉朋友，珍惜真朋友。',
+      travel:'出行宜静不宜动。艮为山为止，长途旅行或频繁出行并不有利。若必须出行，注意交通延误或山路风险。短途郊游、登山等近自然的活动反而有益身心。方向以东北为佳。稳扎稳打，不赶行程才算好旅途。'
+    }},
+  '兑': {name:'兑', symbol:'☱', element:'金', nature:'泽', direction:'西', attribute:'说',
+    domains:{
+      career:'兑为泽，亦为说（悦）。事业上沟通能力成为关键——谈判、演讲、销售、教学等与口才相关的领域大放异彩。你在职场中以人格魅力取胜，同事关系融洽，合作顺利。兑亦为喜悦，做你热爱的工作更容易成功。但需谨言慎行，兑为口舌，言多或失。朋友讲习——与人交流切磋能激发新的灵感。',
+      love:'兑主喜悦，感情甜蜜浪漫。你善于表达爱意，能给对方带来快乐和幸福感。单身者桃花运旺盛，可能在社交场合或通过朋友介绍遇到心仪之人。已有伴侣者感情和美，多和对方分享快乐，关系更加甜蜜。但兑亦为口舌，注意不因玩笑过度或言语不当引发误会。',
+      wealth:'财运与口才、人脉紧密相关。适合通过沟通、交易、顾问、娱乐行业获利。兑为泽，财富如水汇聚，合作生财。但兑亦为缺，收入可能不够稳定，需未雨绸缪。西方或与金相关的行业（金融、珠宝、科技）有利。乐于分享财富反而能带来更多。',
+      health:'兑属金，对应口、肺、咽喉、呼吸道。注意口腔溃疡、咽喉炎、咳嗽、哮喘等问题。秋季尤其需要润肺养阴。保持愉快心情对健康影响重大——兑为悦，欢笑是最好的良药。饮食宜清淡，少食辛辣刺激之物。',
+      study:'学业适合以交流讨论的方式推进。你善于通过对话和辩论加深理解，独自苦读反而不是最佳方式。多说多问多讨论，知识掌握得更牢固。适合需要口才和表达的学科。考试可能涉及面试或口试，发挥你的表达优势。',
+      family:'兑为少女，代表家中幼女或年轻女性。家庭气氛欢乐融洽，少女的笑声是家庭的快乐源泉。家居风水注意西方方位。家人之间的沟通顺畅愉快。若有家庭聚会或庆祝活动，此时举办最佳。但兑亦为口舌，注意言语分寸。',
+      social:'你是社交高手，朋友众多。兑为悦，你的开朗幽默感染身边每一个人，聚会中总是受欢迎的焦点。但朋友讲习——真正的社交不止是吃喝玩乐，更在于互相学习启发。兑为口舌，需注意不在背后议论他人，避免卷入是非。',
+      travel:'出行愉快，旅途中有欢乐际遇。兑为悦，这是一次令人开心的旅程。适合与朋友结伴同游，或前往有水域的景点。方向以西方为佳。旅途顺利，但也需注意兑为缺——行程可能有小波折，不过乐观心态能化解一切。'
+    }}
+};
+
+// 爻位含义
+const LINE_POSITIONS = [
+  {pos:'初爻', meaning:'事物发端，不宜妄动，潜藏待时', career:'打好基础，勿急于求成', love:'感情萌芽，需耐心培养', wealth:'初始投入，谨慎为宜', health:'初现端倪，早做预防', study:'打好根基，循序渐进', family:'家宅初建，稳扎稳打', social:'初识阶段，以诚相待', travel:'行程初始，做好准备'},
+  {pos:'二爻', meaning:'地位初具，可小试牛刀，守中为正', career:'崭露头角，以中庸之道行事', love:'感情渐入佳境，守中为美', wealth:'小有收获，稳中求进', health:'调养得法，渐入佳境', study:'学有所成，继续精进', family:'家宅安宁，各安其位', social:'深入交往，把握分寸', travel:'途中顺利，按计划行进'},
+  {pos:'三爻', meaning:'多忧之位，上下反复，需谨慎自省', career:'进退两难，反躬自省', love:'犹疑不定，需明心见性', wealth:'波动起伏，勿贪勿惧', health:'反复期，需耐心调养', study:'瓶颈期，坚持可破', family:'家中有忧，沟通化解', social:'人际关系微妙，谨言慎行', travel:'途中遇阻，灵活应对'},
+  {pos:'四爻', meaning:'近君之位，或跃或渊，审时度势', career:'接近核心，把握机遇', love:'关系深化，或更进一步', wealth:'财路渐宽，适当进取', health:'关键调理期，遵医嘱', study:'临近突破，戒骄戒躁', family:'上有老下有小，尽责尽心', social:'贵人提携，善加利用', travel:'关键路段，注意安全'},
+  {pos:'五爻', meaning:'君位，飞龙在天，利见大人', career:'事业高峰，大显身手', love:'感情圆满，两情相悦', wealth:'财运亨通，收获丰盛', health:'身强体健，保持运动', study:'学业有成，金榜题名', family:'家运昌隆，阖家安康', social:'德高望重，广结善缘', travel:'旅途顺畅，大有收获'},
+  {pos:'上爻', meaning:'亢龙有悔，盈不可久，知进退', career:'功成身退，勿恋权位', love:'激情褪去，归于平淡', wealth:'盛极必衰，见好就收', health:'注意保养，防微杜渐', study:'学无止境，谦虚为上', family:'家道圆满，知足常乐', social:'淡出圈子，返璞归真', travel:'归途顺利，圆满收官'}
+];
+
+// ==================== 64卦数据 ====================
+// n:序号, nm:卦名, py:拼音, ut:上卦, lt:下卦
+// j:卦辞, xi:大象传, l:六条爻辞(从初到上)
+const HEXAGRAMS = [
+{n:1,nm:"乾",py:"qián",ut:"乾",lt:"乾",j:"元亨利贞。",xi:"天行健，君子以自强不息。",
+ l:["潜龙勿用。","见龙在田，利见大人。","君子终日乾乾，夕惕若厉，无咎。","或跃在渊，无咎。","飞龙在天，利见大人。","亢龙有悔。"]},
+{n:2,nm:"坤",py:"kūn",ut:"坤",lt:"坤",j:"元亨，利牝马之贞。君子有攸往，先迷后得主，利西南得朋，东北丧朋。安贞吉。",xi:"地势坤，君子以厚德载物。",
+ l:["履霜坚冰至。","直方大，不习无不利。","含章可贞，或从王事，无成有终。","括囊，无咎无誉。","黄裳元吉。","龙战于野，其血玄黄。"]},
+{n:3,nm:"屯",py:"zhūn",ut:"坎",lt:"震",j:"元亨利贞。勿用有攸往，利建侯。",xi:"云雷屯，君子以经纶。",
+ l:["盘桓，利居贞，利建侯。","屯如邅如，乘马班如。匪寇婚媾，女子贞不字，十年乃字。","即鹿无虞，惟入于林中，君子几不如舍，往吝。","乘马班如，求婚媾，往吉无不利。","屯其膏，小贞吉，大贞凶。","乘马班如，泣血涟如。"]},
+{n:4,nm:"蒙",py:"méng",ut:"艮",lt:"坎",j:"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。",xi:"山下出泉，蒙。君子以果行育德。",
+ l:["发蒙，利用刑人，用说桎梏，以往吝。","包蒙吉，纳妇吉，子克家。","勿用取女，见金夫，不有躬，无攸利。","困蒙，吝。","童蒙，吉。","击蒙，不利为寇，利御寇。"]},
+{n:5,nm:"需",py:"xū",ut:"坎",lt:"乾",j:"有孚，光亨，贞吉。利涉大川。",xi:"云上于天，需。君子以饮食宴乐。",
+ l:["需于郊，利用恒，无咎。","需于沙，小有言，终吉。","需于泥，致寇至。","需于血，出自穴。","需于酒食，贞吉。","入于穴，有不速之客三人来，敬之终吉。"]},
+{n:6,nm:"讼",py:"sòng",ut:"乾",lt:"坎",j:"有孚窒惕，中吉终凶。利见大人，不利涉大川。",xi:"天与水违行，讼。君子以作事谋始。",
+ l:["不永所事，小有言，终吉。","不克讼，归而逋，其邑人三百户无眚。","食旧德，贞厉终吉，或从王事无成。","不克讼，复即命渝，安贞吉。","讼元吉。","或锡之鞶带，终朝三褫之。"]},
+{n:7,nm:"师",py:"shī",ut:"坤",lt:"坎",j:"贞，丈人吉，无咎。",xi:"地中有水，师。君子以容民畜众。",
+ l:["师出以律，否臧凶。","在师中，吉无咎，王三锡命。","师或舆尸，凶。","师左次，无咎。","田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。","大君有命，开国承家，小人勿用。"]},
+{n:8,nm:"比",py:"bǐ",ut:"坎",lt:"坤",j:"吉。原筮元永贞，无咎。不宁方来，后夫凶。",xi:"地上有水，比。先王以建万国亲诸侯。",
+ l:["有孚比之，无咎。有孚盈缶，终来有他吉。","比之自内，贞吉。","比之匪人。","外比之，贞吉。","显比，王用三驱，失前禽，邑人不诫，吉。","比之无首，凶。"]},
+{n:9,nm:"小畜",py:"xiǎo xù",ut:"巽",lt:"乾",j:"亨。密云不雨，自我西郊。",xi:"风行天上，小畜。君子以懿文德。",
+ l:["复自道，何其咎，吉。","牵复，吉。","舆说辐，夫妻反目。","有孚，血去惕出，无咎。","有孚挛如，富以其邻。","既雨既处，尚德载，妇贞厉。月几望，君子征凶。"]},
+{n:10,nm:"履",py:"lǚ",ut:"乾",lt:"兑",j:"履虎尾，不咥人，亨。",xi:"上天下泽，履。君子以辨上下定民志。",
+ l:["素履，往无咎。","履道坦坦，幽人贞吉。","眇能视，跛能履，履虎尾，咥人凶。武人为于大君。","履虎尾，愬愬终吉。","夬履，贞厉。","视履考祥，其旋元吉。"]},
+{n:11,nm:"泰",py:"tài",ut:"坤",lt:"乾",j:"小往大来，吉亨。",xi:"天地交，泰。后以财成天地之道，辅相天地之宜，以左右民。",
+ l:["拔茅茹，以其汇，征吉。","包荒，用冯河，不遐遗，朋亡，得尚于中行。","无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。","翩翩，不富以其邻，不戒以孚。","帝乙归妹，以祉元吉。","城复于隍，勿用师，自邑告命，贞吝。"]},
+{n:12,nm:"否",py:"pǐ",ut:"乾",lt:"坤",j:"否之匪人，不利君子贞。大往小来。",xi:"天地不交，否。君子以俭德辟难，不可荣以禄。",
+ l:["拔茅茹，以其汇，贞吉亨。","包承，小人吉，大人否亨。","包羞。","有命无咎，畴离祉。","休否，大人吉。其亡其亡，系于苞桑。","倾否，先否后喜。"]},
+{n:13,nm:"同人",py:"tóng rén",ut:"乾",lt:"离",j:"同人于野，亨。利涉大川，利君子贞。",xi:"天与火，同人。君子以类族辨物。",
+ l:["同人于门，无咎。","同人于宗，吝。","伏戎于莽，升其高陵，三岁不兴。","乘其墉，弗克攻，吉。","同人先号咷而后笑，大师克相遇。","同人于郊，无悔。"]},
+{n:14,nm:"大有",py:"dà yǒu",ut:"离",lt:"乾",j:"元亨。",xi:"火在天上，大有。君子以遏恶扬善，顺天休命。",
+ l:["无交害，匪咎，艰则无咎。","大车以载，有攸往，无咎。","公用亨于天子，小人弗克。","匪其彭，无咎。","厥孚交如，威如，吉。","自天祐之，吉无不利。"]},
+{n:15,nm:"谦",py:"qiān",ut:"坤",lt:"艮",j:"亨，君子有终。",xi:"地中有山，谦。君子以裒多益寡，称物平施。",
+ l:["谦谦君子，用涉大川，吉。","鸣谦，贞吉。","劳谦君子，有终吉。","无不利，撝谦。","不富以其邻，利用侵伐，无不利。","鸣谦，利用行师，征邑国。"]},
+{n:16,nm:"豫",py:"yù",ut:"震",lt:"坤",j:"利建侯行师。",xi:"雷出地奋，豫。先王以作乐崇德，殷荐之上帝，以配祖考。",
+ l:["鸣豫，凶。","介于石，不终日，贞吉。","盱豫悔，迟有悔。","由豫，大有得，勿疑朋盍簪。","贞疾，恒不死。","冥豫，成有渝，无咎。"]},
+{n:17,nm:"随",py:"suí",ut:"兑",lt:"震",j:"元亨利贞，无咎。",xi:"泽中有雷，随。君子以向晦入宴息。",
+ l:["官有渝，贞吉，出门交有功。","系小子，失丈夫。","系丈夫，失小子。随有求得，利居贞。","随有获，贞凶。有孚在道以明，何咎。","孚于嘉，吉。","拘系之，乃从维之，王用亨于西山。"]},
+{n:18,nm:"蛊",py:"gǔ",ut:"艮",lt:"巽",j:"元亨，利涉大川。先甲三日，后甲三日。",xi:"山下有风，蛊。君子以振民育德。",
+ l:["干父之蛊，有子考无咎，厉终吉。","干母之蛊，不可贞。","干父之蛊，小有悔，无大咎。","裕父之蛊，往见吝。","干父之蛊，用誉。","不事王侯，高尚其事。"]},
+{n:19,nm:"临",py:"lín",ut:"坤",lt:"兑",j:"元亨利贞。至于八月有凶。",xi:"泽上有地，临。君子以教思无穷，容保民无疆。",
+ l:["咸临，贞吉。","咸临，吉无不利。","甘临，无攸利。既忧之，无咎。","至临，无咎。","知临，大君之宜，吉。","敦临，吉无咎。"]},
+{n:20,nm:"观",py:"guān",ut:"巽",lt:"坤",j:"盥而不荐，有孚颙若。",xi:"风行地上，观。先王以省方观民设教。",
+ l:["童观，小人无咎，君子吝。","窥观，利女贞。","观我生进退。","观国之光，利用宾于王。","观我生，君子无咎。","观其生，君子无咎。"]},
+{n:21,nm:"噬嗑",py:"shì hé",ut:"离",lt:"震",j:"亨，利用狱。",xi:"雷电噬嗑，先王以明罚敕法。",
+ l:["屦校灭趾，无咎。","噬肤灭鼻，无咎。","噬腊肉，遇毒，小吝无咎。","噬干胏，得金矢，利艰贞吉。","噬干肉，得黄金，贞厉无咎。","何校灭耳，凶。"]},
+{n:22,nm:"贲",py:"bì",ut:"艮",lt:"离",j:"亨，小利有攸往。",xi:"山下有火，贲。君子以明庶政，无敢折狱。",
+ l:["贲其趾，舍车而徒。","贲其须。","贲如濡如，永贞吉。","贲如皤如，白马翰如，匪寇婚媾。","贲于丘园，束帛戋戋，吝终吉。","白贲，无咎。"]},
+{n:23,nm:"剥",py:"bō",ut:"艮",lt:"坤",j:"不利有攸往。",xi:"山附于地，剥。上以厚下安宅。",
+ l:["剥床以足，蔑贞凶。","剥床以辨，蔑贞凶。","剥之无咎。","剥床以肤，凶。","贯鱼，以宫人宠，无不利。","硕果不食，君子得舆，小人剥庐。"]},
+{n:24,nm:"复",py:"fù",ut:"坤",lt:"震",j:"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。",xi:"雷在地中，复。先王以至日闭关，商旅不行，后不省方。",
+ l:["不远复，无祗悔，元吉。","休复，吉。","频复，厉无咎。","中行独复。","敦复，无悔。","迷复，凶，有灾眚。用行师，终有大败，以其国君凶，至于十年不克征。"]},
+{n:25,nm:"无妄",py:"wú wàng",ut:"乾",lt:"震",j:"元亨利贞。其匪正有眚，不利有攸往。",xi:"天下雷行，物与无妄。先王以茂对时育万物。",
+ l:["无妄，往吉。","不耕获，不菑畲，则利有攸往。","无妄之灾，或系之牛，行人之得，邑人之灾。","可贞无咎。","无妄之疾，勿药有喜。","无妄，行有眚，无攸利。"]},
+{n:26,nm:"大畜",py:"dà chù",ut:"艮",lt:"乾",j:"利贞。不家食吉，利涉大川。",xi:"天在山中，大畜。君子以多识前言往行，以畜其德。",
+ l:["有厉利已。","舆说輹。","良马逐，利艰贞。曰闲舆卫，利有攸往。","童牛之牿，元吉。","豮豕之牙，吉。","何天之衢，亨。"]},
+{n:27,nm:"颐",py:"yí",ut:"艮",lt:"震",j:"贞吉。观颐，自求口实。",xi:"山下有雷，颐。君子以慎言语节饮食。",
+ l:["舍尔灵龟，观我朵颐，凶。","颠颐，拂经于丘颐，征凶。","拂颐，贞凶，十年勿用，无攸利。","颠颐吉，虎视眈眈，其欲逐逐，无咎。","拂经，居贞吉，不可涉大川。","由颐，厉吉，利涉大川。"]},
+{n:28,nm:"大过",py:"dà guò",ut:"兑",lt:"巽",j:"栋桡，利有攸往，亨。",xi:"泽灭木，大过。君子以独立不惧，遁世无闷。",
+ l:["藉用白茅，无咎。","枯杨生稊，老夫得其女妻，无不利。","栋桡，凶。","栋隆，吉。有它吝。","枯杨生华，老妇得其士夫，无咎无誉。","过涉灭顶，凶，无咎。"]},
+{n:29,nm:"坎",py:"kǎn",ut:"坎",lt:"坎",j:"习坎，有孚维心亨，行有尚。",xi:"水洊至，习坎。君子以常德行，习教事。",
+ l:["习坎，入于坎窞，凶。","坎有险，求小得。","来之坎坎，险且枕，入于坎窞，勿用。","樽酒簋贰用缶，纳约自牖，终无咎。","坎不盈，祇既平，无咎。","系用徽纆，置于丛棘，三岁不得，凶。"]},
+{n:30,nm:"离",py:"lí",ut:"离",lt:"离",j:"利贞，亨。畜牝牛吉。",xi:"明两作，离。大人以继明照于四方。",
+ l:["履错然，敬之无咎。","黄离，元吉。","日昃之离，不鼓缶而歌，则大耋之嗟，凶。","突如其来如，焚如死如弃如。","出涕沱若，戚嗟若，吉。","王用出征，有嘉折首，获匪其丑，无咎。"]},
+{n:31,nm:"咸",py:"xián",ut:"兑",lt:"艮",j:"亨利贞，取女吉。",xi:"山上有泽，咸。君子以虚受人。",
+ l:["咸其拇。","咸其腓，凶，居吉。","咸其股，执其随，往吝。","贞吉悔亡，憧憧往来，朋从尔思。","咸其脢，无悔。","咸其辅颊舌。"]},
+{n:32,nm:"恒",py:"héng",ut:"震",lt:"巽",j:"亨，无咎，利贞，利有攸往。",xi:"雷风恒，君子以立不易方。",
+ l:["浚恒，贞凶，无攸利。","悔亡。","不恒其德，或承之羞，贞吝。","田无禽。","恒其德，贞，妇人吉，夫子凶。","振恒，凶。"]},
+{n:33,nm:"遁",py:"dùn",ut:"乾",lt:"艮",j:"亨，小利贞。",xi:"天下有山，遁。君子以远小人，不恶而严。",
+ l:["遁尾，厉，勿用有攸往。","执之用黄牛之革，莫之胜说。","系遁，有疾厉，畜臣妾吉。","好遁，君子吉，小人否。","嘉遁，贞吉。","肥遁，无不利。"]},
+{n:34,nm:"大壮",py:"dà zhuàng",ut:"震",lt:"乾",j:"利贞。",xi:"雷在天上，大壮。君子以非礼弗履。",
+ l:["壮于趾，征凶有孚。","贞吉。","小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。","贞吉悔亡，藩决不羸，壮于大舆之輹。","丧羊于易，无悔。","羝羊触藩，不能退不能遂，无攸利，艰则吉。"]},
+{n:35,nm:"晋",py:"jìn",ut:"离",lt:"坤",j:"康侯用锡马蕃庶，昼日三接。",xi:"明出地上，晋。君子以自昭明德。",
+ l:["晋如摧如，贞吉。罔孚，裕无咎。","晋如愁如，贞吉。受兹介福，于其王母。","众允，悔亡。","晋如鼫鼠，贞厉。","悔亡，失得勿恤，往吉无不利。","晋其角，维用伐邑，厉吉无咎，贞吝。"]},
+{n:36,nm:"明夷",py:"míng yí",ut:"坤",lt:"离",j:"利艰贞。",xi:"明入地中，明夷。君子以莅众，用晦而明。",
+ l:["明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。","明夷，夷于左股，用拯马壮吉。","明夷于南狩，得其大首，不可疾贞。","入于左腹，获明夷之心，于出门庭。","箕子之明夷，利贞。","不明晦，初登于天，后入于地。"]},
+{n:37,nm:"家人",py:"jiā rén",ut:"巽",lt:"离",j:"利女贞。",xi:"风自火出，家人。君子以言有物而行有恒。",
+ l:["闲有家，悔亡。","无攸遂，在中馈，贞吉。","家人嗃嗃，悔厉吉。妇子嘻嘻，终吝。","富家，大吉。","王假有家，勿恤吉。","有孚威如，终吉。"]},
+{n:38,nm:"睽",py:"kuí",ut:"离",lt:"兑",j:"小事吉。",xi:"上火下泽，睽。君子以同而异。",
+ l:["悔亡，丧马勿逐自复。见恶人无咎。","遇主于巷，无咎。","见舆曳，其牛掣，其人天且劓，无初有终。","睽孤，遇元夫，交孚厉无咎。","悔亡，厥宗噬肤，往何咎。","睽孤，见豕负涂，载鬼一车，先张之弧后说之弧，匪寇婚媾，往遇雨则吉。"]},
+{n:39,nm:"蹇",py:"jiǎn",ut:"坎",lt:"艮",j:"利西南，不利东北。利见大人，贞吉。",xi:"山上有水，蹇。君子以反身修德。",
+ l:["往蹇来誉。","王臣蹇蹇，匪躬之故。","往蹇来反。","往蹇来连。","大蹇朋来。","往蹇来硕，吉。利见大人。"]},
+{n:40,nm:"解",py:"xiè",ut:"震",lt:"坎",j:"利西南，无所往，其来复吉。有攸往，夙吉。",xi:"雷雨作，解。君子以赦过宥罪。",
+ l:["无咎。","田获三狐，得黄矢，贞吉。","负且乘，致寇至，贞吝。","解而拇，朋至斯孚。","君子维有解，吉，有孚于小人。","公用射隼于高墉之上，获之无不利。"]},
+{n:41,nm:"损",py:"sǔn",ut:"艮",lt:"兑",j:"有孚元吉，无咎可贞，利有攸往。曷之用，二簋可用享。",xi:"山下有泽，损。君子以惩忿窒欲。",
+ l:["已事遄往，无咎，酌损之。","利贞，征凶，弗损益之。","三人行则损一人，一人行则得其友。","损其疾，使遄有喜，无咎。","或益之十朋之龟，弗克违，元吉。","弗损益之，无咎，贞吉，利有攸往，得臣无家。"]},
+{n:42,nm:"益",py:"yì",ut:"巽",lt:"震",j:"利有攸往，利涉大川。",xi:"风雷益，君子以见善则迁，有过则改。",
+ l:["利用为大作，元吉无咎。","或益之十朋之龟，弗克违，永贞吉。王用享于帝，吉。","益之用凶事，无咎。有孚中行，告公用圭。","中行，告公从，利用为依迁国。","有孚惠心，勿问元吉。有孚惠我德。","莫益之，或击之，立心勿恒，凶。"]},
+{n:43,nm:"夬",py:"guài",ut:"兑",lt:"乾",j:"扬于王庭，孚号有厉。告自邑，不利即戎，利有攸往。",xi:"泽上于天，夬。君子以施禄及下，居德则忌。",
+ l:["壮于前趾，往不胜为咎。","惕号，莫夜有戎，勿恤。","壮于頄，有凶。君子夬夬，独行遇雨，若濡有愠，无咎。","臀无肤，其行次且。牵羊悔亡，闻言不信。","苋陆夬夬，中行无咎。","无号，终有凶。"]},
+{n:44,nm:"姤",py:"gòu",ut:"乾",lt:"巽",j:"女壮，勿用取女。",xi:"天下有风，姤。后以施命诰四方。",
+ l:["系于金柅，贞吉。有攸往见凶，羸豕孚蹢躅。","包有鱼，无咎，不利宾。","臀无肤，其行次且，厉无大咎。","包无鱼，起凶。","以杞包瓜，含章，有陨自天。","姤其角，吝无咎。"]},
+{n:45,nm:"萃",py:"cuì",ut:"兑",lt:"坤",j:"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。",xi:"泽上于地，萃。君子以除戎器，戒不虞。",
+ l:["有孚不终，乃乱乃萃，若号一握为笑，勿恤，往无咎。","引吉无咎，孚乃利用禴。","萃如嗟如，无攸利，往无咎小吝。","大吉无咎。","萃有位，无咎。匪孚，元永贞悔亡。","赍咨涕洟，无咎。"]},
+{n:46,nm:"升",py:"shēng",ut:"坤",lt:"巽",j:"元亨。用见大人，勿恤，南征吉。",xi:"地中生木，升。君子以顺德，积小以高大。",
+ l:["允升，大吉。","孚乃利用禴，无咎。","升虚邑。","王用亨于岐山，吉无咎。","贞吉升阶。","冥升，利于不息之贞。"]},
+{n:47,nm:"困",py:"kùn",ut:"兑",lt:"坎",j:"亨，贞大人吉无咎，有言不信。",xi:"泽无水，困。君子以致命遂志。",
+ l:["臀困于株木，入于幽谷，三岁不觌。","困于酒食，朱绂方来，利用享祀，征凶无咎。","困于石，据于蒺藜，入于其宫不见其妻，凶。","来徐徐，困于金车，吝有终。","劓刖，困于赤绂，乃徐有说，利用祭祀。","困于葛藟，于臲兀，曰动悔有悔，征吉。"]},
+{n:48,nm:"井",py:"jǐng",ut:"坎",lt:"巽",j:"改邑不改井，无丧无得，往来井井。汔至亦未繘井，羸其瓶，凶。",xi:"木上有水，井。君子以劳民劝相。",
+ l:["井泥不食，旧井无禽。","井谷射鲋，瓮敝漏。","井渫不食，为我心恻，可用汲。王明，并受其福。","井甃无咎。","井冽寒泉食。","井收勿幕，有孚元吉。"]},
+{n:49,nm:"革",py:"gé",ut:"兑",lt:"离",j:"巳日乃孚，元亨利贞，悔亡。",xi:"泽中有火，革。君子以治历明时。",
+ l:["巩用黄牛之革。","巳日乃革之，征吉无咎。","征凶贞厉，革言三就有孚。","悔亡，有孚改命吉。","大人虎变，未占有孚。","君子豹变，小人革面。征凶，居贞吉。"]},
+{n:50,nm:"鼎",py:"dǐng",ut:"离",lt:"巽",j:"元吉，亨。",xi:"木上有火，鼎。君子以正位凝命。",
+ l:["鼎颠趾，利出否，得妾以其子，无咎。","鼎有实，我仇有疾，不我能即，吉。","鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。","鼎折足，覆公餗，其形渥，凶。","鼎黄耳金铉，利贞。","鼎玉铉，大吉无不利。"]},
+{n:51,nm:"震",py:"zhèn",ut:"震",lt:"震",j:"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。",xi:"洊雷震，君子以恐惧修省。",
+ l:["震来虩虩，后笑言哑哑，吉。","震来厉，亿丧贝，跻于九陵，勿逐七日得。","震苏苏，震行无眚。","震遂泥。","震往来厉，亿无丧有事。","震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。"]},
+{n:52,nm:"艮",py:"gèn",ut:"艮",lt:"艮",j:"艮其背，不获其身，行其庭不见其人，无咎。",xi:"兼山艮，君子以思不出其位。",
+ l:["艮其趾，无咎，利永贞。","艮其腓，不拯其随，其心不快。","艮其限，列其夤，厉薰心。","艮其身，无咎。","艮其辅，言有序，悔亡。","敦艮，吉。"]},
+{n:53,nm:"渐",py:"jiàn",ut:"巽",lt:"艮",j:"女归吉，利贞。",xi:"山上有木，渐。君子以居贤德善俗。",
+ l:["鸿渐于干，小子厉有言，无咎。","鸿渐于磐，饮食衎衎，吉。","鸿渐于陆，夫征不复，妇孕不育，凶。利御寇。","鸿渐于木，或得其桷，无咎。","鸿渐于陵，妇三岁不孕，终莫之胜，吉。","鸿渐于逵，其羽可用为仪，吉。"]},
+{n:54,nm:"归妹",py:"guī mèi",ut:"震",lt:"兑",j:"征凶，无攸利。",xi:"泽上有雷，归妹。君子以永终知敝。",
+ l:["归妹以娣，跛能履，征吉。","眇能视，利幽人之贞。","归妹以须，反归以娣。","归妹愆期，迟归有时。","帝乙归妹，其君之袂不如其娣之袂良。月几望吉。","女承筐无实，士刲羊无血，无攸利。"]},
+{n:55,nm:"丰",py:"fēng",ut:"震",lt:"离",j:"亨，王假之，勿忧宜日中。",xi:"雷电皆至，丰。君子以折狱致刑。",
+ l:["遇其配主，虽旬无咎，往有尚。","丰其蔀，日中见斗，往得疑疾，有孚发若，吉。","丰其沛，日中见沬，折其右肱，无咎。","丰其蔀，日中见斗，遇其夷主，吉。","来章有庆誉，吉。","丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。"]},
+{n:56,nm:"旅",py:"lǚ",ut:"离",lt:"艮",j:"小亨，旅贞吉。",xi:"山上有火，旅。君子以明慎用刑而不留狱。",
+ l:["旅琐琐，斯其所取灾。","旅即次，怀其资，得童仆贞。","旅焚其次，丧其童仆，贞厉。","旅于处，得其资斧，我心不快。","射雉一矢亡，终以誉命。","鸟焚其巢，旅人先笑后号咷，丧牛于易，凶。"]},
+{n:57,nm:"巽",py:"xùn",ut:"巽",lt:"巽",j:"小亨，利有攸往，利见大人。",xi:"随风巽，君子以申命行事。",
+ l:["进退，利武人之贞。","巽在床下，用史巫纷若，吉无咎。","频巽，吝。","悔亡，田获三品。","贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。","巽在床下，丧其资斧，贞凶。"]},
+{n:58,nm:"兑",py:"duì",ut:"兑",lt:"兑",j:"亨利贞。",xi:"丽泽兑，君子以朋友讲习。",
+ l:["和兑，吉。","孚兑，吉，悔亡。","来兑，凶。","商兑未宁，介疾有喜。","孚于剥，有厉。","引兑。"]},
+{n:59,nm:"涣",py:"huàn",ut:"巽",lt:"坎",j:"亨。王假有庙，利涉大川，利贞。",xi:"风行水上，涣。先王以享于帝立庙。",
+ l:["用拯马壮，吉。","涣奔其机，悔亡。","涣其躬，无悔。","涣其群，元吉。涣有丘，匪夷所思。","涣其汗大号，涣王居，无咎。","涣其血，去逖出，无咎。"]},
+{n:60,nm:"节",py:"jié",ut:"坎",lt:"兑",j:"亨。苦节不可贞。",xi:"泽上有水，节。君子以制数度，议德行。",
+ l:["不出户庭，无咎。","不出门庭，凶。","不节若，则嗟若，无咎。","安节，亨。","甘节，吉，往有尚。","苦节，贞凶，悔亡。"]},
+{n:61,nm:"中孚",py:"zhōng fú",ut:"巽",lt:"兑",j:"豚鱼吉，利涉大川，利贞。",xi:"泽上有风，中孚。君子以议狱缓死。",
+ l:["虞吉，有他不燕。","鸣鹤在阴，其子和之。我有好爵，吾与尔靡之。","得敌，或鼓或罢，或泣或歌。","月几望，马匹亡，无咎。","有孚挛如，无咎。","翰音登于天，贞凶。"]},
+{n:62,nm:"小过",py:"xiǎo guò",ut:"震",lt:"艮",j:"亨利贞。可小事，不可大事。飞鸟遗之音，不宜上宜下，大吉。",xi:"山上有雷，小过。君子以行过乎恭，丧过乎哀，用过乎俭。",
+ l:["飞鸟以凶。","过其祖，遇其妣。不及其君，遇其臣，无咎。","弗过防之，从或戕之，凶。","无咎，弗过遇之。往厉必戒，勿用永贞。","密云不雨，自我西郊。公弋取彼在穴。","弗遇过之，飞鸟离之，凶。是谓灾眚。"]},
+{n:63,nm:"既济",py:"jì jì",ut:"坎",lt:"离",j:"亨小，利贞。初吉终乱。",xi:"水在火上，既济。君子以思患而豫防之。",
+ l:["曳其轮，濡其尾，无咎。","妇丧其茀，勿逐七日得。","高宗伐鬼方，三年克之，小人勿用。","繻有衣袽，终日戒。","东邻杀牛，不如西邻之禴祭，实受其福。","濡其首，厉。"]},
+{n:64,nm:"未济",py:"wèi jì",ut:"离",lt:"坎",j:"亨。小狐汔济，濡其尾，无攸利。",xi:"火在水上，未济。君子以慎辨物居方。",
+ l:["濡其尾，吝。","曳其轮，贞吉。","未济，征凶，利涉大川。","贞吉悔亡，震用伐鬼方，三年有赏于大国。","贞吉无悔，君子之光有孚，吉。","有孚于饮酒，无咎。濡其首，有孚失是。"]}
+];
+
+// ==================== 起卦引擎 ====================
+function castThreeCoins(){
+  // 返回 [硬币1正反, 硬币2正反, 硬币3正反, 爻值(6/7/8/9)]
+  const coins = [];
+  let heads = 0;
+  for(let i=0;i<3;i++){
+    const isHeads = Math.random()<0.5;
+    coins.push(isHeads);
+    if(isHeads) heads++;
+  }
+  // 3正=老阳9, 2正1反=少阳7, 1正2反=少阴8, 0正=老阴6
+  const values = {3:9, 2:7, 1:8, 0:6};
+  return {coins, value:values[heads], heads};
+}
+
+function getLineName(val){
+  return {6:'老阴 ⚋⚊',7:'少阳 ⚊',8:'少阴 ⚋',9:'老阳 ⚊⚋'}[val];
+}
+function isYang(val){ return val===7||val===9; }
+function isChanging(val){ return val===6||val===9; }
+function changedVal(val){ return isChanging(val)?(val===6?7:8):val; }
+
+function buildHexagram(lines){
+  // lines: 6个爻值(从初到上)
+  const upper = lines.slice(3,6); // 上卦(四五上)
+  const lower = lines.slice(0,3); // 下卦(初二三)
+
+  // 确定八卦
+  function trigramCode(threeLines){
+    const key = threeLines.map(v=>isYang(v)?'1':'0').join('');
+    const map={'111':'乾','000':'坤','001':'震','010':'坎','011':'艮','100':'巽','101':'离','110':'兑'};
+    return map[key];
+  }
+
+  const upperTrig = trigramCode(upper);
+  const lowerTrig = trigramCode(lower);
+
+  // 查本卦
+  const hex = HEXAGRAMS.find(h=>h.ut===upperTrig&&h.lt===lowerTrig);
+
+  // 变卦
+  const changedLines = lines.map(v=>changedVal(v));
+  const changedUpperTrig = trigramCode(changedLines.slice(3,6));
+  const changedLowerTrig = trigramCode(changedLines.slice(0,3));
+  const changedHex = HEXAGRAMS.find(h=>h.ut===changedUpperTrig&&h.lt===changedLowerTrig);
+
+  // 互卦 (234爻为下互, 345爻为上互)
+  const interLower = trigramCode([changedVal(lines[1]),changedVal(lines[2]),changedVal(lines[3])]);
+  const interUpper = trigramCode([changedVal(lines[2]),changedVal(lines[3]),changedVal(lines[4])]);
+  const interHex = HEXAGRAMS.find(h=>h.ut===interUpper&&h.lt===interLower);
+
+  // 综卦 (上下颠倒)
+  const revLower = trigramCode([changedVal(lines[5]),changedVal(lines[4]),changedVal(lines[3])]);
+  const revUpper = trigramCode([changedVal(lines[2]),changedVal(lines[1]),changedVal(lines[0])]);
+  const revHex = HEXAGRAMS.find(h=>h.ut===revUpper&&h.lt===revLower);
+
+  // 错卦 (阴阳全反)
+  function invertTrig(t){const m={'乾':'坤','坤':'乾','震':'巽','巽':'震','坎':'离','离':'坎','艮':'兑','兑':'艮'};return m[t];}
+  const invHex = HEXAGRAMS.find(h=>h.ut===invertTrig(upperTrig)&&h.lt===invertTrig(lowerTrig));
+
+  return {
+    lines, upperTrig, lowerTrig, hex,
+    changedLines, changedUpperTrig, changedLowerTrig, changedHex,
+    interHex, revHex, invHex,
+    changingPositions: lines.map((v,i)=>isChanging(v)?i:-1).filter(i=>i>=0)
+  };
+}
+
+// ==================== 解卦引擎 ====================
+const DOMAIN_KEYS = ['career','love','wealth','health','study','family','social','travel'];
+const DOMAIN_NAMES = {
+  career:'💼 事业工作',love:'❤️ 感情婚姻',wealth:'💰 财运投资',health:'🏥 健康身体',
+  study:'📚 学业考试',family:'👨‍👩‍👧 家庭家宅',social:'🤝 人际关系',travel:'✈️ 出行远行'
+};
+
+function interpret(hexData, domain){
+  const {hex, changedHex, changingPositions, lines, upperTrig, lowerTrig} = hexData;
+  const d = domain;
+
+  // 上卦下卦的领域属性
+  const upperDom = TRIGRAMS[upperTrig].domains[d];
+  const lowerDom = TRIGRAMS[lowerTrig].domains[d];
+
+  // 变卦的上下卦
+  const chUpperDom = changedHex ? TRIGRAMS[changedHex.ut].domains[d] : '';
+  const chLowerDom = changedHex ? TRIGRAMS[changedHex.lt].domains[d] : '';
+
+  // 动爻解读
+  const changingInterpretations = changingPositions.map(i=>{
+    const lp = LINE_POSITIONS[i];
+    return {
+      position:i+1,
+      posName:lp.pos,
+      lineText:hex.l[i],
+      domainAdvice:lp[d],
+      meaning:lp.meaning
+    };
+  });
+
+  // 判断吉凶趋势
+  function judgeTrend(){
+    const numChanging = changingPositions.length;
+    if(numChanging===0) return {level:'neutral',label:'平稳',text:'当前局面稳定，宜守不宜变。保持现状，静待时机。'};
+
+    // 分析变化方向
+    const isHexGood = [11,14,15,16,19,24,25,34,35,42,45,46,50,55,58,63].includes(hex.n);
+    const isHexBad = [12,23,29,36,38,39,47,54,56,62,64].includes(hex.n);
+    const isToGood = changedHex && [11,14,15,16,19,24,25,34,35,42,45,46,50,55,58,63].includes(changedHex.n);
+    const isToBad = changedHex && [12,23,29,36,38,39,47,54,56,62,64].includes(changedHex.n);
+
+    if(isHexBad && isToGood) return {level:'good',label:'吉',text:'虽处困局，变而向好。积极主动求变，可化险为夷，转危为安。'};
+    if(isHexGood && isToBad) return {level:'caution',label:'慎',text:'当前虽好，但有下滑风险。需谨慎行事，防微杜渐，不可大意。'};
+    if(isHexGood && isToGood) return {level:'good',label:'大吉',text:'形势大好，顺势而为，事半功倍。宜大胆进取，把握良机。'};
+    if(isHexBad && isToBad) return {level:'caution',label:'困',text:'形势严峻，不宜妄动。守正待时，固本培元，静候转机。'};
+    return {level:'neutral',label:'中',text:'有变有守，利弊参半。顺势而变，执中而行，可保无虞。'};
+  }
+
+  const trend = judgeTrend();
+
+  // 综合解读：融合上下卦信息，针对所求方向生成完整解读
+  function synthesize(){
+    const upperT = TRIGRAMS[upperTrig];
+    const lowerT = TRIGRAMS[lowerTrig];
+    const upperEl = upperT.element;
+    const lowerEl = lowerT.element;
+    const upperNat = upperT.nature;
+    const lowerNat = lowerT.nature;
+
+    // 五行生克关系
+    const wuxing = {'金':0,'水':1,'木':2,'火':3,'土':4};
+    const relation = (a,b)=>{
+      const diff = (wuxing[a]-wuxing[b]+5)%5;
+      if(diff===0) return '比和，互相加强';
+      if(diff===1) return '相生（上生下），外在环境滋养内在';
+      if(diff===2) return '相生（下生上），内在努力滋养外部成就';
+      if(diff===3) return '相克（上克下），外在环境制约内在发展';
+      if(diff===4) return '相克（下克上），内在力量可以战胜外部困难';
+      return '';
+    };
+
+    const wuxingRel = relation(upperEl, lowerEl);
+
+    // 动态描述
+    const natureDesc = `${upperNat}在上、${lowerNat}在下——${upperNat}代表外部环境与态势，${lowerNat}代表你内心的状态与根基。${wuxingRel}。`;
+
+    // 上下卦在本领域的交互
+    const interactionDesc = `上卦${upperT.name}${upperT.symbol}主外，指向外部机遇与挑战：${upperDom} 下卦${lowerT.name}${lowerT.symbol}主内，指向你的内在条件与应对：${lowerDom}`;
+
+    // 体用关系
+    const tiYongDesc = (()=>{
+      if(['乾','坤','艮'].includes(lowerTrig)) return `你当下的根基（${lowerT.name}）坚实，有能力承载上卦${upperT.name}带来的变局。以不变应万变，守住根本即是上策。`;
+      if(['震','巽','坎'].includes(lowerTrig)) return `你内心（${lowerT.name}）正处于变动或不安中，需要应对外部${upperT.name}的局面。保持灵活和警惕，顺势而为比强力对抗更有效。`;
+      return `你内在（${lowerT.name}）的光明与热情是最大的资本，应对外部${upperT.name}的态势时，发挥你的优势，以己之长攻彼之短。`;
+    })();
+
+    return `${natureDesc}\n\n${interactionDesc}\n\n${tiYongDesc}`;
+  }
+
+  return {
+    hexName:hex.nm,
+    hexPy:hex.py,
+    hexJudgment:hex.j,
+    hexImage:hex.xi,
+    hexNumber:hex.n,
+    upperDom,
+    lowerDom,
+    synthesis: synthesize(),
+    wuxingRel: (()=>{
+      const wuxing = {'金':0,'水':1,'木':2,'火':3,'土':4};
+      const diff = (wuxing[TRIGRAMS[upperTrig].element]-wuxing[TRIGRAMS[lowerTrig].element]+5)%5;
+      const names = {0:'比和',1:'相生（上生下）',2:'相生（下生上）',3:'相克（上克下）',4:'相克（下克上）'};
+      return names[diff];
+    })(),
+    upperTrigEl:TRIGRAMS[upperTrig].element,
+    lowerTrigEl:TRIGRAMS[lowerTrig].element,
+    changedHexName:changedHex?changedHex.nm:'(无变卦)',
+    changedHexPy:changedHex?changedHex.py:'',
+    changedHexJudgment:changedHex?changedHex.j:'本卦无动爻，故无变卦。',
+    chUpperDom,
+    chLowerDom,
+    changingInterpretations,
+    trend,
+    upperTrig:TRIGRAMS[upperTrig],
+    lowerTrig:TRIGRAMS[lowerTrig]
+  };
+}
+
+// ==================== UI ====================
+let state = {
+  screen:'home', // home|cast|result
+  domain:'career',
+  castRound:0,
+  castLines:[],
+  hexData:null
+};
+
+function render(){
+  const app = document.getElementById('app');
+  switch(state.screen){
+    case 'home': app.innerHTML = renderHome(); break;
+    case 'cast': app.innerHTML = renderCast(); break;
+    case 'result': app.innerHTML = renderResult(); break;
+  }
+  bindEvents();
+  setupShake();
+}
+
+function renderHome(){
+  const domainBtns = DOMAIN_KEYS.map(k=>{
+    const active = state.domain===k?' active':'';
+    return `<button class="domain-chip${active}" data-domain="${k}">
+      <span class="icon">${DOMAIN_NAMES[k].slice(0,2)}</span>${DOMAIN_NAMES[k].slice(3)}
+    </button>`;
+  }).join('');
+
+  return `
+  <div class="header">
+    <h1>🪙 易经占卜</h1>
+    <div class="sub">三枚铜钱 · 六次成卦 · 心诚则灵</div>
+  </div>
+  <div class="screen active" id="screen-home">
+    <div style="text-align:center;margin:8px 0;font-size:14px;color:var(--muted);letter-spacing:1px">
+      请选择求问方向
+    </div>
+    <div class="domain-grid">${domainBtns}</div>
+    <div class="home-actions">
+      <button class="btn btn-primary" id="btn-start-cast">🪙 开始抛硬币起卦</button>
+      <button class="btn btn-secondary" id="btn-quick-cast">⚡ 一键起卦</button>
+    </div>
+  </div>`;
+}
+
+function renderCast(){
+  const round = state.castRound;
+  const lines = state.castLines;
+  const prompt = round<6 ? `第 ${round+1} 次抛掷` : '起卦完成！';
+
+  let coinsHTML = '';
+  if(state.lastToss){
+    const {coins, value} = state.lastToss;
+    coinsHTML = coins.map((c,i)=>`
+      <div class="coin result-${c?'heads':'tails'}">
+        <div class="face heads"><span class="symbol">${c?'⚊':'⚋'}</span><span class="label">正</span></div>
+        <div class="face tails"><span class="symbol">${c?'⚊':'⚋'}</span><span class="label">反</span></div>
+      </div>`).join('');
+  } else {
+    coinsHTML = '<div style="font-size:56px;opacity:.2">🪙🪙🪙</div>';
+  }
+
+  const tossResult = state.lastToss ?
+    `${getLineName(state.lastToss.value)}` :
+    '点击按钮或摇一摇手机抛硬币';
+  const tossDetail = state.lastToss ?
+    `<span style="color:var(--gold);font-size:20px">${'●'.repeat(state.lastToss.heads)}</span><span style="color:#7a6a48;font-size:20px">${'●'.repeat(3-state.lastToss.heads)}</span>  ${state.lastToss.heads}正${3-state.lastToss.heads}反` : '';
+
+  const shakeHint = round<6 ? '<div class="shake-hint">📳 摇一摇手机也可以抛硬币</div>' : '';
+
+  // 已得爻的预览
+  let linesPreview = '';
+  if(lines.length>0){
+    linesPreview = '<div style="display:flex;flex-direction:column-reverse;gap:3px;align-items:center;margin-top:16px">';
+    for(let i=lines.length-1;i>=0;i--){
+      const v = lines[i];
+      const cls = isYang(v)?'yang':'yin';
+      const ch = isChanging(v)?' changing':'';
+      linesPreview += `<div class="hex-line ${cls}${ch}" style="width:60px"></div>`;
+    }
+    linesPreview += '<div style="font-size:11px;color:var(--muted);margin-top:4px">已得爻（从下往上）</div></div>';
+  }
+
+  const castBtn = round<6 ?
+    `<button class="btn btn-primary" id="btn-toss">🪙 抛硬币（第${round+1}次）</button>` :
+    `<button class="btn btn-primary" id="btn-view-result">📖 查看卦象解卦</button>`;
+  const resetBtn = `<button class="btn btn-ghost" id="btn-reset">重新开始</button>`;
+
+  return `
+  <div class="screen active" id="screen-cast">
+    <div class="cast-header">
+      <div class="round">${round}/6 次</div>
+      <div class="prompt">${prompt}</div>
+    </div>
+    <div class="coins-area">${coinsHTML}</div>
+    <div class="toss-result">${tossResult}</div>
+    <div class="toss-detail">${tossDetail}</div>
+    ${shakeHint}
+    ${linesPreview}
+    <div class="cast-btn-area" style="flex-direction:column">
+      ${castBtn}
+      ${resetBtn}
+    </div>
+  </div>`;
+}
+
+function renderResult(){
+  const {hexData, domain} = state;
+  const interp = interpret(hexData, domain);
+  const {hex, changedHex, changingPositions, lines} = hexData;
+
+  function renderHexLines(hexObj, changingPositionsSet){
+    if(!hexObj) return '';
+    // 重构这个卦的6条爻
+    const hLines = [];
+    for(let i=0;i<6;i++){
+      // 找到对应的爻值 - 使用hexData中的lines或changedLines
+      const val = hexObj===hex ? lines[i] : changedHex?hexData.changedLines[i]:lines[i];
+      const isCh = hexObj===hex && changingPositions.includes(i);
+      const yang = isYang(val);
+      const cls = `${yang?'yang':'yin'}${isCh?' changing':''}`;
+      hLines.push(`<div class="hex-line ${cls}" style="width:80px"></div>`);
+    }
+    return hLines.reverse().join('');
+  }
+
+  // 动爻解读
+  const changingHTML = interp.changingInterpretations.map(ci=>`
+    <div class="changing-line-item">
+      <div class="pos">${ci.posName}（第${ci.position}爻）— 动爻</div>
+      <div style="font-size:13px;color:var(--muted);margin:4px 0">爻辞：${ci.lineText}</div>
+      <div style="font-size:14px;margin-top:6px">💡 ${ci.domainAdvice}</div>
+    </div>
+  `).join('');
+
+  // 趋势
+  const trendColors = {good:'good',neutral:'neutral',caution:'caution'};
+
+  return `
+  <div class="screen active" id="screen-result">
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:13px;color:var(--muted)">${DOMAIN_NAMES[domain]}</div>
+    </div>
+
+    <!-- 卦象对比 -->
+    <div class="hex-pair">
+      <div class="hex-col">
+        <div class="label">本卦</div>
+        <div class="name">${hex.nm}</div>
+        <div class="pinyin">${hex.py} · 第${hex.n}卦</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${TRIGRAMS[hex.ut].symbol}上${TRIGRAMS[hex.lt].symbol}下</div>
+        <div class="hex-lines">${renderHexLines(hex, changingPositions)}</div>
+      </div>
+      ${changedHex!==hex ? `
+      <div class="arrow-between">→</div>
+      <div class="hex-col">
+        <div class="label">变卦</div>
+        <div class="name">${changedHex.nm}</div>
+        <div class="pinyin">${changedHex.py} · 第${changedHex.n}卦</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${TRIGRAMS[changedHex.ut].symbol}上${TRIGRAMS[changedHex.lt].symbol}下</div>
+        <div class="hex-lines">${renderHexLines(changedHex, [])}</div>
+      </div>` : ''}
+    </div>
+
+    ${hexData.interHex || hexData.revHex || hexData.invHex ? `
+    <div class="extra-hexagrams" style="justify-content:center">
+      ${hexData.interHex ? `<span class="extra-tag">互卦：${hexData.interHex.nm}</span>` : ''}
+      ${hexData.revHex ? `<span class="extra-tag">综卦：${hexData.revHex.nm}</span>` : ''}
+      ${hexData.invHex ? `<span class="extra-tag">错卦：${hexData.invHex.nm}</span>` : ''}
+    </div>` : ''}
+
+    <!-- 吉凶趋势 -->
+    <div class="interp-section">
+      <div class="judge-bar">
+        <div class="judge-dot ${trendColors[interp.trend.level]}"></div>
+        <div class="judge-label">趋势：${interp.trend.label}</div>
+        <div style="margin-left:auto;font-size:12px;color:var(--muted)">五行：${interp.upperTrigEl}上${interp.lowerTrigEl}下 · ${interp.wuxingRel}</div>
+      </div>
+      <div class="interp-block">
+        <div class="text">${interp.trend.text}</div>
+      </div>
+    </div>
+
+    <!-- 🔥 综合解读 (新增：融合上下卦+五行生克) -->
+    <div class="interp-section">
+      <h3>🔮 综合解读 · ${DOMAIN_NAMES[domain]}</h3>
+      <div class="interp-block" style="border-left:3px solid var(--red)">
+        <div class="text" style="white-space:pre-line">${interp.synthesis}</div>
+      </div>
+    </div>
+
+    <!-- 本卦解读 -->
+    <div class="interp-section">
+      <h3>📜 本卦 · ${hex.nm}</h3>
+      <div class="interp-block">
+        <div class="label">卦辞</div>
+        <div class="text">${hex.j}</div>
+      </div>
+      <div class="interp-block">
+        <div class="label">大象传</div>
+        <div class="text">${hex.xi}</div>
+      </div>
+      <div class="interp-block">
+        <div class="label">上卦 ${TRIGRAMS[hex.ut].name}${TRIGRAMS[hex.ut].symbol} · 外部环境</div>
+        <div class="text">${interp.upperDom}</div>
+      </div>
+      <div class="interp-block">
+        <div class="label">下卦 ${TRIGRAMS[hex.lt].name}${TRIGRAMS[hex.lt].symbol} · 内在状态</div>
+        <div class="text">${interp.lowerDom}</div>
+      </div>
+    </div>
+
+    <!-- 变卦解读 -->
+    ${changedHex!==hex ? `
+    <div class="interp-section">
+      <h3>🔄 变卦 · ${changedHex.nm}（事态发展方向）</h3>
+      <div class="interp-block">
+        <div class="label">变卦卦辞</div>
+        <div class="text">${changedHex.j}</div>
+      </div>
+      <div class="interp-block">
+        <div class="label">事态发展 · 外部环境</div>
+        <div class="text">${interp.chUpperDom}</div>
+      </div>
+      <div class="interp-block">
+        <div class="label">事态发展 · 内在变化</div>
+        <div class="text">${interp.chLowerDom}</div>
+      </div>
+    </div>` : ''}
+
+    <!-- 动爻详解 -->
+    ${changingHTML ? `
+    <div class="interp-section">
+      <h3>⚡ 动爻详解</h3>
+      ${changingHTML}
+    </div>` : '<div class="interp-section"><div class="interp-block"><div class="label">静卦</div><div class="text">本卦无动爻，以本卦卦辞为主参断。事态稳定，守常為宜。</div></div></div>'}
+
+    <div class="bottom-bar">
+      <button class="btn btn-secondary" id="btn-recast">🪙 重新起卦</button>
+      <button class="btn btn-ghost" id="btn-change-domain">🔄 换个方向看</button>
+    </div>
+  </div>`;
+}
+
+// ====== 抛硬币 + 摇一摇 ======
+function doToss(){
+  if(state.screen!=='cast' || state.castRound>=6) return;
+  const result = castThreeCoins();
+  state.lastToss = result;
+  state.castLines.push(result.value);
+  state.castRound++;
+  if(state.castRound>=6){
+    state.screen='result';
+    state.hexData = buildHexagram([...state.castLines]);
+  }
+  render();
+  if(state.screen==='result') window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let shakeEnabled = false, shakeLastTime = 0;
+const SHAKE_THRESHOLD = 15, SHAKE_COOLDOWN = 1200;
+
+function setupShake(){
+  if(state.screen==='cast' && state.castRound<6){
+    if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+      const hint = document.querySelector('.shake-hint');
+      if(hint){
+        hint.textContent = '📳 点此启用摇一摇';
+        hint.style.cursor = 'pointer';
+        hint.onclick = async ()=>{
+          try{
+            const perm = await DeviceMotionEvent.requestPermission();
+            if(perm==='granted'){ startShakeListener(); hint.textContent='📳 摇一摇已启用！摇动手机抛硬币'; hint.style.color='#4a8c5c'; }
+          }catch(e){ hint.textContent=''; }
+        };
+      }
+    } else { startShakeListener(); }
+  } else { stopShakeListener(); }
+}
+
+function startShakeListener(){
+  if(shakeEnabled) return;
+  shakeEnabled = true;
+  window.addEventListener('devicemotion', onShake, {passive:true});
+}
+
+function stopShakeListener(){
+  shakeEnabled = false;
+  window.removeEventListener('devicemotion', onShake);
+}
+
+function onShake(e){
+  if(!shakeEnabled || state.screen!=='cast' || state.castRound>=6) return;
+  const acc = e.accelerationIncludingGravity;
+  if(!acc) return;
+  const m = Math.sqrt((acc.x||0)**2+(acc.y||0)**2+(acc.z||0)**2);
+  if(m > SHAKE_THRESHOLD && Date.now()-shakeLastTime > SHAKE_COOLDOWN){
+    shakeLastTime = Date.now();
+    if(navigator.vibrate) navigator.vibrate(30);
+    doToss();
+  }
+}
+
+function bindEvents(){
+  // 首页 - 方向选择
+  document.querySelectorAll('.domain-chip').forEach(btn=>{
+    btn.onclick=()=>{
+      state.domain=btn.dataset.domain;
+      render();
+    };
+  });
+
+  // 首页 - 开始起卦
+  const startBtn = document.getElementById('btn-start-cast');
+  if(startBtn) startBtn.onclick=()=>{
+    state.screen='cast';
+    state.castRound=0;
+    state.castLines=[];
+    state.lastToss=null;
+    state.hexData=null;
+    render();
+  };
+
+  // 首页 - 一键起卦
+  const quickBtn = document.getElementById('btn-quick-cast');
+  if(quickBtn) quickBtn.onclick=()=>{
+    const allLines = [];
+    for(let i=0;i<6;i++){
+      allLines.push(castThreeCoins().value);
+    }
+    state.castLines = allLines;
+    state.screen='result';
+    state.hexData = buildHexagram(allLines);
+    render();
+  };
+
+  // 起卦页 - 抛硬币
+  const tossBtn = document.getElementById('btn-toss');
+  if(tossBtn) tossBtn.onclick=()=>doToss();
+
+  // 起卦页 - 重置
+  const resetBtn = document.getElementById('btn-reset');
+  if(resetBtn) resetBtn.onclick=()=>{
+    state.screen='home';
+    state.castRound=0;
+    state.castLines=[];
+    state.lastToss=null;
+    state.hexData=null;
+    render();
+  };
+
+  // 结果页 - 查看结果按钮
+  const viewBtn = document.getElementById('btn-view-result');
+  if(viewBtn) viewBtn.onclick=()=>{
+    state.screen='result';
+    state.hexData = buildHexagram([...state.castLines]);
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+
+  // 结果页 - 重新起卦
+  const recastBtn = document.getElementById('btn-recast');
+  if(recastBtn) recastBtn.onclick=()=>{
+    state.screen='home';
+    state.castRound=0;
+    state.castLines=[];
+    state.lastToss=null;
+    state.hexData=null;
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+
+  // 结果页 - 换个方向
+  const changeDomBtn = document.getElementById('btn-change-domain');
+  if(changeDomBtn) changeDomBtn.onclick=()=>{
+    state.screen='home';
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+}
+
+// ==================== PWA ====================
+function registerSW(){
+  if('serviceWorker' in navigator){
+    const swCode = `
+      const CACHE='iching-v1';
+      const URLS=['/iching.html','/'];
+      self.addEventListener('install',e=>{
+        e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)));
+      });
+      self.addEventListener('fetch',e=>{
+        e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+      });
+    `;
+    const blob = new Blob([swCode],{type:'application/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    // Note: Blob SW won't work for all PWA features, but core functionality works
+  }
+}
+
+// ==================== INIT ====================
+function init(){
+  render();
+  // 尝试注册 PWA
+  if('serviceWorker' in navigator){
+    // 内联 SW 用 Blob URL 可处理离线缓存
+    try{
+      const swCode = `
+        const CACHE='iching-v1';
+        self.addEventListener('install',e=>{
+          self.skipWaiting();
+        });
+        self.addEventListener('activate',e=>{
+          e.waitUntil(clients.claim());
+        });
+        self.addEventListener('fetch',e=>{
+          e.respondWith(
+            caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{
+              if(resp.ok){
+                const clone=resp.clone();
+                caches.open(CACHE).then(c=>c.put(e.request,clone));
+              }
+              return resp;
+            }))
+          );
+        });
+      `;
+      const blob=new Blob([swCode],{type:'application/javascript'});
+      navigator.serviceWorker.register(URL.createObjectURL(blob))
+        .catch(()=>{/* Blob SW limited but functional */});
+    }catch(e){}
+  }
+}
+
+init();
+</script>
+</body>
+</html>
