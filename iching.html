@@ -1668,7 +1668,8 @@ function bindEvents(){
   if(guideClose) guideClose.onclick=()=>{
     document.getElementById('guide-overlay').classList.remove('show');
   };
-  document.getElementById('guide-overlay').onclick=function(e){
+  const guideOverlay = document.getElementById('guide-overlay');
+  if(guideOverlay) guideOverlay.onclick=function(e){
     if(e.target===this) this.classList.remove('show');
   };
 
