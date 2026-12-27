@@ -19,7 +19,7 @@
 body{
   font-family:var(--font-cn);background:var(--bg);color:var(--ink);
   min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-  padding:16px;padding-bottom:env(safe-area-inset-bottom,24px);
+  padding:16px;padding-top:calc(58px + env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,24px);
 }
 .app{max-width:480px;width:100%}
 /* Header */
@@ -272,14 +272,21 @@ body{
 /* ===== 右上角取名入口 & 取名浮层 ===== */
 .naming-entry{
   position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:90;
-  width:46px;height:46px;border-radius:11px;border:2px solid rgba(255,248,238,.6);
-  background:linear-gradient(135deg,#bb4130,#9c2f22);color:#fff8ee;
-  font-family:var(--font-cn);font-size:17px;font-weight:700;line-height:1.02;letter-spacing:2px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  box-shadow:0 4px 14px rgba(181,52,58,.35);cursor:pointer;padding:0;
+  height:40px;padding:0 14px 0 12px;border-radius:22px;border:2px solid rgba(255,248,238,.65);
+  background:linear-gradient(135deg,#c3452f,#9a2c20);color:#fff8ee;
+  font-family:var(--font-cn);font-size:15px;font-weight:700;letter-spacing:1.5px;
+  display:flex;align-items:center;gap:4px;
+  box-shadow:0 4px 14px rgba(181,52,58,.4);cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:transform .15s;
+  animation:namingPulse 2.2s ease-in-out infinite;
 }
-.naming-entry:active{transform:scale(.93)}
+.naming-entry:active{transform:scale(.94)}
+.naming-entry .ne-icon{font-size:16px;line-height:1}
+.naming-entry .ne-arrow{font-size:18px;line-height:1;margin-left:1px;opacity:.9}
+@keyframes namingPulse{
+  0%,100%{box-shadow:0 4px 14px rgba(181,52,58,.4),0 0 0 0 rgba(181,52,58,.45)}
+  60%{box-shadow:0 4px 14px rgba(181,52,58,.4),0 0 0 8px rgba(181,52,58,0)}
+}
 .naming-overlay{display:none;position:fixed;inset:0;z-index:1100;background:var(--bg)}
 .naming-overlay.show{display:block}
 .naming-overlay iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
@@ -292,7 +299,7 @@ body{
 </style>
 </head>
 <body>
-<button class="naming-entry" id="btn-naming" type="button" aria-label="宝宝取名"><span>取</span><span>名</span></button>
+<button class="naming-entry" id="btn-naming" type="button" aria-label="点击取名"><span class="ne-icon">👶</span>点击取名<span class="ne-arrow">›</span></button>
 <div class="naming-overlay" id="naming-overlay">
   <iframe id="naming-frame" title="宝宝取名小助手"></iframe>
   <button class="naming-close" id="btn-naming-close" type="button">✕ 返回</button>
@@ -323,7 +330,8 @@ const TRIGRAMS = {
       fame:'功名显达，居高临下。乾为天，考试、评职、竞选皆有大好机遇。金榜题名之象，名声远扬。但飞龙在天之后是亢龙有悔——功成名就时需保持谦逊，骄矜自满乃取败之道。利公务员、管理岗位。',
       house:'家宅高敞明亮，气场强盛。乾为天，利高层住宅、坐北朝南之屋。西北方位（乾位）对家中男主人尤为重要，宜保持整洁开阔。搬迁或装修计划推进顺利。但需注意屋顶、天花板维护。',
       worship:'诚心祭祀，天必佑之。乾为天，宜祭天、祭祖。心诚则灵，仪式庄严为佳，不必过奢。所求之事若合天道人伦，必得感应。祭祀后留意梦境或偶然之兆，可能有天启。',
-      farming:'天道酬勤，风调雨顺之象。乾为天，天气条件有利，收成丰盈。利大规模种植、现代化农业。但需注意节气把握——适时播种收获，过时则亢龙有悔。西北方田地尤佳。'
+      farming:'天道酬勤，风调雨顺之象。乾为天，天气条件有利，收成丰盈。利大规模种植、现代化农业。但需注意节气把握——适时播种收获，过时则亢龙有悔。西北方田地尤佳。',
+      gacha:'乾为天，刚健有为，欧气当头之象！抽卡运势旺，心仪角色出货概率高，尤其适合开新池、抢首发。乾主主动——看准池子果断下手，犹豫反而错失良机；但切记"亢龙有悔"：抽到目标就收手，别上头连抽、吃满保底还在硬追。适合有计划地"狙击抽"：先算好保底再出手。'
     }},
   '坤': {name:'坤', symbol:'☷', element:'土', nature:'地', direction:'西南', attribute:'顺',
     domains:{
@@ -342,7 +350,8 @@ const TRIGRAMS = {
       fame:'功名以德服人，不求名而名自至。坤德深厚，属于厚积薄发、大器晚成型。做事踏实靠谱，口碑自然积累。考公、选调等需要群众基础的机会对你有利。不争即是争，低调反得高位。',
       house:'家宅安稳如山，接地气之象。坤为地，利平房、一楼、带院落的住宅。西南方位尤佳。房屋气场温和，适合老人和小孩居住。装修宜用暖色调、自然材料。注意防潮防虫，地基稳固则家运昌隆。',
       worship:'祭祀宜诚敬简朴。坤为地，宜祭土地神、社稷、祖先。仪式不必铺张，以诚以敬为贵。用谷物、花果等土产祭祀最契坤德。祭后分享祭品，惠及家人邻里，积德培福。',
-      farming:'土地肥沃，收成稳定之象。坤为地，利于种植业、养殖业。土壤条件良好，作物根基扎实。但需勤劳耕耘——坤德在勤，一分耕耘一分收获。西南方田地最佳。适合长周期作物。'
+      farming:'土地肥沃，收成稳定之象。坤为地，利于种植业、养殖业。土壤条件良好，作物根基扎实。但需勤劳耕耘——坤德在勤，一分耕耘一分收获。西南方田地最佳。适合长周期作物。',
+      gacha:'坤为地，厚德载物，主稳、主蓄。抽卡运势平中带稳，不适合一时冲动，宜攒石规划、跟节奏走。坤德"先迷后得主"——先忍后得：保底在手、资源攒够再抽最稳。适合等复刻、等福利、等更好的时机；连歪几次也别慌，坤象说明好运正在沉淀，厚积薄发。'
     }},
   '震': {name:'震', symbol:'☳', element:'木', nature:'雷', direction:'东', attribute:'动',
     domains:{
@@ -361,7 +370,8 @@ const TRIGRAMS = {
       fame:'一鸣惊人之象。功名来得突然——可能一次出色的表现或作品让你声名鹊起。震为雷，影响力传播迅速。但需持续努力维持热度，雷声大后要有实质内容。适合需要创新和突破的岗位。',
       house:'家宅近大路、车站或嘈杂处，震动较多。东方方位有利。注意房屋结构安全，尤其防震防漏。家中有活力但可能影响休息质量，建议加强隔音。搬迁计划变动多，宜果断决定。',
       worship:'宜祭雷神、东方之神或行业开创者。震为动为生，祭祀时心要诚但形式可灵活不拘一格。突发灵感之祭最为灵验。若得意外之召（突然想去祭拜），即当随缘而行。',
-      farming:'春雷一动，万物发生。震为雷为生，春耕时节最为有利。作物生长迅速，但需防自然灾害（雷暴、大风）。利速生作物（蔬菜、茶叶等）。东方田地尤为有利。收成有波动，早做准备。'
+      farming:'春雷一动，万物发生。震为雷为生，春耕时节最为有利。作物生长迅速，但需防自然灾害（雷暴、大风）。利速生作物（蔬菜、茶叶等）。东方田地尤为有利。收成有波动，早做准备。',
+      gacha:'震为雷，主突发与惊喜！有"一发入魂""单抽出金"之象，欧气来得突然，适合手头有余粮时搏一搏。但震亦主动荡——波动大、大起大落，可能先欧后连歪，或歪一欧一交替而来。宜见好就收：震雷来得快去得也快，别把"突发的欧"当常态，慎防上头追击。'
     }},
   '巽': {name:'巽', symbol:'☴', element:'木', nature:'风', direction:'东南', attribute:'入',
     domains:{
@@ -380,7 +390,8 @@ const TRIGRAMS = {
       fame:'声名随风远播，口碑传播力量大。巽为风为入，你的名声通过人际网络不断扩散。不必刻意求名，做好自己自然有人传颂。适合需要公信力和沟通力的位置。但巽为风亦多变——名声起落无常，保持本色。',
       house:'家宅通风良好，空气清新。巽为风，利东南朝向，窗户宜大宜多。但需防风灾（台风、穿堂风），门窗加固。家居布置宜清新淡雅，避免沉闷。房屋整洁有序带来好运。近公园绿地最佳。',
       worship:'祭祀宜以文祭——诵经、祝祷、诗词。巽为风，香烟升腾最能感通。祭祀文神、文昌帝君、行业祖师。所求之事以文书形式呈上更契巽德。不宜大操大办，诚心简洁即可。',
-      farming:'顺风顺水之象。巽为风为木，农作物生长顺利，尤其经济作物（茶、棉、药材等）。东南方田地最佳。需注意风向变化，防风灾。播种时机——顺风而下，不拘泥于固定日程。收成稳定，持续增长。'
+      farming:'顺风顺水之象。巽为风为木，农作物生长顺利，尤其经济作物（茶、棉、药材等）。东南方田地最佳。需注意风向变化，防风灾。播种时机——顺风而下，不拘泥于固定日程。收成稳定，持续增长。',
+      gacha:'巽为风，无孔不入，主顺势而为。抽卡运势细水长流，适合小额多次、跟着活动走：每日单抽、攒到限时福利再出手。巽亦主消息——多看看攻略、池子测评和大家的出货分布，判断清楚再下池。风性善变，卡池风向多变，勿被节奏带跑，按自己的节奏慢慢来。'
     }},
   '坎': {name:'坎', symbol:'☵', element:'水', nature:'水', direction:'北', attribute:'险',
     domains:{
@@ -399,7 +410,8 @@ const TRIGRAMS = {
       fame:'功名需历险阻而得。坎为险，考试、竞选路上有难关——可能遇偏题怪题或强劲对手。但水主智，以智慧应对可破局。不求速成，厚积薄发。适合需要深度钻研和独立攻坚的领域。大器晚成之象。',
       house:'家宅近水（河、湖、池塘），北方方位需关注。注意潮湿、漏水、发霉问题——防水防潮是关键。坎为隐，房屋可能有隐蔽的隐患（管道老化、地基渗水等），建议仔细检查。风水宜在北方水位平衡布置。',
       worship:'坎为水，宜祭水神、河伯、龙王。宜在水边举行祭祀，但务必注意安全。祭祀以清洁、纯净为贵。心静如水、诚敬默祷最契坎德。所求之事若涉险难，祈请水神护佑渡险。',
-      farming:'水利是成败关键。坎为水，灌溉得法则丰收，否则有患。利水生作物（稻、藕、鱼塘）。北方田地需注意排水防涝。雨水充沛但需防过量。养殖业利好。收成有波动，以智应变。'
+      farming:'水利是成败关键。坎为水，灌溉得法则丰收，否则有患。利水生作物（稻、藕、鱼塘）。北方田地需注意排水防涝。雨水充沛但需防过量。养殖业利好。收成有波动，以智应变。',
+      gacha:'坎为水亦为险，主"水很深"！当前卡池对你不太友好，容易歪、容易吃保底，需格外谨慎。坎卦说"维心亨"——心里有数就不慌：先算清保底、设好预算上限再下水。不宜上头硬氪，尤其防"越抽越不甘心"的连环陷阱。水主智，用脑子抽卡：等大保底、等确定性，再决定下不下池。'
     }},
   '离': {name:'离', symbol:'☲', element:'火', nature:'火', direction:'南', attribute:'丽',
     domains:{
@@ -418,7 +430,8 @@ const TRIGRAMS = {
       fame:'功名如日中天，名声显赫之象。离为火为明，你容易在公众面前发光发热，获得认可和赞誉。考试、竞选表现出色。但火旺易灭——声名需要持续维护和积淀，不可昙花一现。适合需要知名度和影响力的职位。',
       house:'家宅明亮温暖，采光良好。离为火，利南方朝向，窗户宜大，阳光充足。但需注意防火安全——电路、燃气、明火须格外小心。家中宜保持通风散热，避免闷热。装修宜明亮色系，不宜太暗沉。',
       worship:'离为火为明，祭祀宜诚宜明。适合祭祀火神、太阳神、文星。以光明之物供奉——蜡烛、灯笼、红色祭品。祭祀时心要光明坦荡，不可有隐秘之私。所求之事摊在阳光下祈祷最契离德。',
-      farming:'阳光充足，利喜光作物（稻、麦、棉等）。离为火，天气以晴热为主，需注意灌溉防旱。南方田地最利。收成光明可期，但需防火灾烧毁庄稼。温室、大棚种植尤为有利。把握光照时机。'
+      farming:'阳光充足，利喜光作物（稻、麦、棉等）。离为火，天气以晴热为主，需注意灌溉防旱。南方田地最利。收成光明可期，但需防火灾烧毁庄稼。温室、大棚种植尤为有利。把握光照时机。',
+      gacha:'离为火，光明灿烂，主"火光冲天"的好兆头！抽卡运势红火，有出金、双黄之象，适合冲击心仪角色。离亦主名声——晒卡、分享欧气也是运气的一部分。但火需要添柴，也怕过旺：抽到就开心收手，别烧过头；离又主分离——抽不到也别离了本心，勿因歪卡坏了一整天的心情。'
     }},
   '艮': {name:'艮', symbol:'☶', element:'土', nature:'山', direction:'东北', attribute:'止',
     domains:{
@@ -437,7 +450,8 @@ const TRIGRAMS = {
       fame:'功名如山，稳固而持久。艮为山，属于大器晚成型——年轻时可能默默无闻，但积累到一定程度自然会得到认可。不求速名，但求实名。适合需要稳重型人才的岗位。思不出其位，做好本职工作即是功名。',
       house:'家宅靠山稳固。艮为山，利山边、高地住宅，东北朝向尤佳。房屋结构坚实，地基稳固。风水上宜背有靠山（高楼或山体）。但需注意采光和通风——山虽稳固，也可能遮挡。静修之所最为合适。',
       worship:'艮为山，宜祭山神、土地神。登山朝圣最为契德——心诚步稳，登高而祷。祭祀时宜安静肃穆，不长篇大论，以静默诚敬为贵。所求之事若能如登山般一步一脚印，必得感应。',
-      farming:'山地、梯田种植有利。艮为山，土壤坚实，适合林木、果树等长期作物。收成不高但稳定持久。东北方田地最佳。不宜速生作物，果树、茶山等长线投资更符合艮德。把握节奏，不宜抢种抢收。'
+      farming:'山地、梯田种植有利。艮为山，土壤坚实，适合林木、果树等长期作物。收成不高但稳定持久。东北方田地最佳。不宜速生作物，果树、茶山等长线投资更符合艮德。把握节奏，不宜抢种抢收。',
+      gacha:'艮为山，止也。抽卡运势"止"字当头——当前最宜按兵不动：资源攒着、保底留着，观望后续池子再出手。艮象说明时机未到，硬抽容易空手而归。知止不是认输，而是把运气留给更值得的池子：等复刻、等更强的新角色，止而后进反而更好。'
     }},
   '兑': {name:'兑', symbol:'☱', element:'金', nature:'泽', direction:'西', attribute:'说',
     domains:{
@@ -456,18 +470,19 @@ const TRIGRAMS = {
       fame:'以口才和魅力得名。兑为悦为说，你善于用语言和人格魅力征服他人，演讲、演艺、教学之路有天然优势。名声传播迅速（口口相传）。但名气可能有虚有实——兑为悦亦为缺，扎实内容配得上名声才能持久。',
       house:'家宅近水塘、湖泊、喷泉，西方方位佳。家中气氛欢乐融洽。但兑为缺——注意渗漏、管道问题。房屋可能有小的缺陷但不影响整体宜居。适合装修时有水景设计。邻里关系和睦，常闻欢声笑语。',
       worship:'兑为悦为说，祭祀宜以歌舞、音乐、颂念悦神。宜祭水泽之神、口舌之神。祭祀时心情愉悦最为重要——欢欢喜喜地拜比愁眉苦脸地拜更契兑德。分享祭品与众人同乐，泽及大众。西方之祭尤佳。',
-      farming:'泽田水足，近水田地丰收在望。兑为泽，利水稻、水生作物、水产养殖。西方田地最佳。收成喜人但不完美（兑为缺小满），略有瑕疵不影响大局。与邻里互助耕作为佳。防口水之争（地界纠纷等）。'
+      farming:'泽田水足，近水田地丰收在望。兑为泽，利水稻、水生作物、水产养殖。西方田地最佳。收成喜人但不完美（兑为缺小满），略有瑕疵不影响大局。与邻里互助耕作为佳。防口水之争（地界纠纷等）。',
+      gacha:'兑为泽，喜悦也，主开心喜庆之象！抽卡运势愉快，出货概率不错，适合带着好心情去抽。兑也主"口"——不妨和朋友分享、玄学许愿、边聊边抽，喜气会感染运气。但兑亦主口舌：小心晒卡招酸，别跟人比欧非，自己玩得开心最重要。'
     }}
 };
 
 // 爻位含义
 const LINE_POSITIONS = [
-  {pos:'初爻', meaning:'事物发端，不宜妄动，潜藏待时', career:'打好基础，勿急于求成', love:'感情萌芽，需耐心培养', wealth:'初始投入，谨慎为宜', health:'初现端倪，早做预防', study:'打好根基，循序渐进', family:'家宅初建，稳扎稳打', social:'初识阶段，以诚相待', travel:'行程初始，做好准备', lawsuit:'诉讼初起，收集证据为先，不宜草率出击', children:'孕育之初，安胎固本为要', lost:'刚落之物，原路返回寻之可得', business:'生意初创，稳扎稳打，勿铺大摊子', fame:'功名之始，默默耕耘，莫急出头', house:'家宅初置，地基为先，不可仓促', worship:'发心之初，心诚意专最贵', farming:'播种之始，深耕细作打好基础'},
-  {pos:'二爻', meaning:'地位初具，可小试牛刀，守中为正', career:'崭露头角，以中庸之道行事', love:'感情渐入佳境，守中为美', wealth:'小有收获，稳中求进', health:'调养得法，渐入佳境', study:'学有所成，继续精进', family:'家宅安宁，各安其位', social:'深入交往，把握分寸', travel:'途中顺利，按计划行进', lawsuit:'初现有利证据，守中为正，不急不躁', children:'胎气渐稳，调养得法', lost:'已离原处不远，细心搜寻', business:'生意渐入轨道，稳健经营', fame:'小有名气，以中道守之', house:'宅基稳固，内部装修适行', worship:'祭礼适中，不奢不简最宜', farming:'幼苗出土，精心养护正当时'},
-  {pos:'三爻', meaning:'多忧之位，上下反复，需谨慎自省', career:'进退两难，反躬自省', love:'犹疑不定，需明心见性', wealth:'波动起伏，勿贪勿惧', health:'反复期，需耐心调养', study:'瓶颈期，坚持可破', family:'家中有忧，沟通化解', social:'人际关系微妙，谨言慎行', travel:'途中遇阻，灵活应对', lawsuit:'案情反复，对方可能突袭，谨慎应对', children:'孕中或有波动，保持平常心', lost:'物品可能移位二次，扩大搜索范围', business:'市场波动，坚持本心勿跟风', fame:'毁誉参半，自省为上', house:'家宅有扰，勿轻易改动格局', worship:'心有疑虑，宜静心再祷', farming:'气候多变，加强田间管理'},
-  {pos:'四爻', meaning:'近君之位，或跃或渊，审时度势', career:'接近核心，把握机遇', love:'关系深化，或更进一步', wealth:'财路渐宽，适当进取', health:'关键调理期，遵医嘱', study:'临近突破，戒骄戒躁', family:'上有老下有小，尽责尽心', social:'贵人提携，善加利用', travel:'关键路段，注意安全', lawsuit:'接近判决，或跃或渊——把握最后陈述机会', children:'临产在即，万事俱备', lost:'临近找到，关键线索即将出现', business:'生意突破在即，审时度势', fame:'声名将起，戒骄戒躁', house:'宅运将升，把握搬迁时机', worship:'大祭在即，庄严筹备', farming:'收成在望，防最后关头的灾害'},
-  {pos:'五爻', meaning:'君位，飞龙在天，利见大人', career:'事业高峰，大显身手', love:'感情圆满，两情相悦', wealth:'财运亨通，收获丰盛', health:'身强体健，保持运动', study:'学业有成，金榜题名', family:'家运昌隆，阖家安康', social:'德高望重，广结善缘', travel:'旅途顺畅，大有收获', lawsuit:'官司得利，飞龙在天。法官明断，正义得申', children:'子嗣安康，贵子降生之象', lost:'即将找回，或遇贵人相助', business:'生意鼎盛，大获丰收。把握巅峰时机', fame:'功成名就，金榜题名。德高望重之时', house:'宅运昌隆，家道兴旺。置产最佳时机', worship:'大祭大吉，所求皆应。感恩还愿', farming:'五谷丰登，大丰收之象。颗粒归仓'},
-  {pos:'上爻', meaning:'亢龙有悔，盈不可久，知进退', career:'功成身退，勿恋权位', love:'激情褪去，归于平淡', wealth:'盛极必衰，见好就收', health:'注意保养，防微杜渐', study:'学无止境，谦虚为上', family:'家道圆满，知足常乐', social:'淡出圈子，返璞归真', travel:'归途顺利，圆满收官', lawsuit:'胜勿骄，亢龙有悔。得理且饶人，及时收手', children:'子女成人，放手让其独立', lost:'久寻不得则放下，失而复得更珍贵', business:'盛极而衰，见好就收。勿贪最后一桶金', fame:'功成身退，急流勇退。留余庆', house:'宅运圆满但勿再折腾，知足守成', worship:'祭毕感恩，所求已得，勿再贪求', farming:'颗粒归仓后休养生息，备来年'}
+  {pos:'初爻', meaning:'事物发端，不宜妄动，潜藏待时', career:'打好基础，勿急于求成', love:'感情萌芽，需耐心培养', wealth:'初始投入，谨慎为宜', health:'初现端倪，早做预防', study:'打好根基，循序渐进', family:'家宅初建，稳扎稳打', social:'初识阶段，以诚相待', travel:'行程初始，做好准备', lawsuit:'诉讼初起，收集证据为先，不宜草率出击', children:'孕育之初，安胎固本为要', lost:'刚落之物，原路返回寻之可得', business:'生意初创，稳扎稳打，勿铺大摊子', fame:'功名之始，默默耕耘，莫急出头', house:'家宅初置，地基为先，不可仓促', worship:'发心之初，心诚意专最贵', farming:'播种之始，深耕细作打好基础', gacha:'刚要下池：先看清概率与保底规则，小额试水，莫上头'},
+  {pos:'二爻', meaning:'地位初具，可小试牛刀，守中为正', career:'崭露头角，以中庸之道行事', love:'感情渐入佳境，守中为美', wealth:'小有收获，稳中求进', health:'调养得法，渐入佳境', study:'学有所成，继续精进', family:'家宅安宁，各安其位', social:'深入交往，把握分寸', travel:'途中顺利，按计划行进', lawsuit:'初现有利证据，守中为正，不急不躁', children:'胎气渐稳，调养得法', lost:'已离原处不远，细心搜寻', business:'生意渐入轨道，稳健经营', fame:'小有名气，以中道守之', house:'宅基稳固，内部装修适行', worship:'祭礼适中，不奢不简最宜', farming:'幼苗出土，精心养护正当时', gacha:'小有收获之象，可以试试手气，见好就收'},
+  {pos:'三爻', meaning:'多忧之位，上下反复，需谨慎自省', career:'进退两难，反躬自省', love:'犹疑不定，需明心见性', wealth:'波动起伏，勿贪勿惧', health:'反复期，需耐心调养', study:'瓶颈期，坚持可破', family:'家中有忧，沟通化解', social:'人际关系微妙，谨言慎行', travel:'途中遇阻，灵活应对', lawsuit:'案情反复，对方可能突袭，谨慎应对', children:'孕中或有波动，保持平常心', lost:'物品可能移位二次，扩大搜索范围', business:'市场波动，坚持本心勿跟风', fame:'毁誉参半，自省为上', house:'家宅有扰，勿轻易改动格局', worship:'心有疑虑，宜静心再祷', farming:'气候多变，加强田间管理', gacha:'多忧之位：容易连歪，情绪上头时千万别抽卡'},
+  {pos:'四爻', meaning:'近君之位，或跃或渊，审时度势', career:'接近核心，把握机遇', love:'关系深化，或更进一步', wealth:'财路渐宽，适当进取', health:'关键调理期，遵医嘱', study:'临近突破，戒骄戒躁', family:'上有老下有小，尽责尽心', social:'贵人提携，善加利用', travel:'关键路段，注意安全', lawsuit:'接近判决，或跃或渊——把握最后陈述机会', children:'临产在即，万事俱备', lost:'临近找到，关键线索即将出现', business:'生意突破在即，审时度势', fame:'声名将起，戒骄戒躁', house:'宅运将升，把握搬迁时机', worship:'大祭在即，庄严筹备', farming:'收成在望，防最后关头的灾害', gacha:'临近保底或目标将出，把握节点，沉稳出手'},
+  {pos:'五爻', meaning:'君位，飞龙在天，利见大人', career:'事业高峰，大显身手', love:'感情圆满，两情相悦', wealth:'财运亨通，收获丰盛', health:'身强体健，保持运动', study:'学业有成，金榜题名', family:'家运昌隆，阖家安康', social:'德高望重，广结善缘', travel:'旅途顺畅，大有收获', lawsuit:'官司得利，飞龙在天。法官明断，正义得申', children:'子嗣安康，贵子降生之象', lost:'即将找回，或遇贵人相助', business:'生意鼎盛，大获丰收。把握巅峰时机', fame:'功成名就，金榜题名。德高望重之时', house:'宅运昌隆，家道兴旺。置产最佳时机', worship:'大祭大吉，所求皆应。感恩还愿', farming:'五谷丰登，大丰收之象。颗粒归仓', gacha:'运势最旺，出货之象明显，可放心冲目标角色'},
+  {pos:'上爻', meaning:'亢龙有悔，盈不可久，知进退', career:'功成身退，勿恋权位', love:'激情褪去，归于平淡', wealth:'盛极必衰，见好就收', health:'注意保养，防微杜渐', study:'学无止境，谦虚为上', family:'家道圆满，知足常乐', social:'淡出圈子，返璞归真', travel:'归途顺利，圆满收官', lawsuit:'胜勿骄，亢龙有悔。得理且饶人，及时收手', children:'子女成人，放手让其独立', lost:'久寻不得则放下，失而复得更珍贵', business:'盛极而衰，见好就收。勿贪最后一桶金', fame:'功成身退，急流勇退。留余庆', house:'宅运圆满但勿再折腾，知足守成', worship:'祭毕感恩，所求已得，勿再贪求', farming:'颗粒归仓后休养生息，备来年', gacha:'盛极而衰：抽到就收手，别贪心追命座、追武器'}
 ];
 
 // ==================== 64卦数据 ====================
@@ -651,7 +666,7 @@ const YONGSHEN_MAP = {
   lawsuit:'官鬼', children:'子孙', lost:'妻财', business:'妻财',
   fame:'官鬼', house:'父母', worship:'子孙', farming:'妻财',
   job:'官鬼', illness:'子孙', pet:'妻财', debt:'妻财',
-  partner:'兄弟', missing:'子孙'
+  partner:'兄弟', missing:'子孙', gacha:'妻财'
 };
 
 // 六亲关系描述
@@ -756,14 +771,15 @@ function buildHexagram(lines){
 }
 
 // ==================== 解卦引擎 ====================
-const DOMAIN_KEYS = ['career','love','wealth','health','study','family','social','travel','lawsuit','children','lost','business','fame','house','worship','farming','job','illness','pet','debt','partner','missing'];
+const DOMAIN_KEYS = ['career','love','wealth','health','study','family','social','travel','lawsuit','children','lost','business','fame','house','worship','farming','job','illness','pet','debt','partner','missing','gacha'];
 const DOMAIN_NAMES = {
   career:'💼 事业工作',love:'❤️ 感情婚姻',wealth:'💰 财运投资',health:'🏥 健康身体',
   study:'📚 学业考试',family:'👨‍👩‍👧 家庭家宅',social:'🤝 人际关系',travel:'✈️ 出行远行',
   lawsuit:'⚖️ 诉讼官司',children:'👶 子嗣孕育',lost:'🔍 失物寻物',business:'🤝 买卖交易',
   fame:'🏛️ 官职功名',house:'🏠 家宅风水',worship:'🙏 祭祀祈福',farming:'🌾 农事收成',
   job:'💼 求职面试',illness:'💊 疾病用药',pet:'🐕 寻宠失物',
-  debt:'💰 借贷讨债',partner:'🤝 合伙合作',missing:'🔍 寻人下落'
+  debt:'💰 借贷讨债',partner:'🤝 合伙合作',missing:'🔍 寻人下落',
+  gacha:'🎴 游戏抽卡'
 };
 
 function interpret(hexData, domain){
@@ -1074,12 +1090,13 @@ function analyzeYongshen(installedData, domain){
     pet: bestYong.strengthVal >= 0.6 ? '宠物/失物有望找回。仔细搜寻' + bestYong.line.branch + '方，问询邻居或常去之处。' : '找寻难度较大，可能已走远或被他人收留。张贴寻物启事扩大搜索。',
     debt: bestYong.strengthVal >= 0.6 ? '借贷可成，讨债有望。对方财力尚可，还款意愿较强。' : '借贷难成或讨债不顺。对方财力吃紧或无还款意愿，从长计议。',
     partner: bestYong.strengthVal >= 0.6 ? '合伙有利，合作伙伴可靠。互利共赢，各展所长。' : '合伙需谨慎，对方可能实力不足或心术不正。先小人后君子，合同为先。',
-    missing: bestYong.strengthVal >= 0.6 ? '寻人有望，线索渐现。注意' + bestYong.line.branch + '方及相关人员联系。' : '一时难寻，可能远走或有意避见。多方打探，不妨求助官方渠道。'
+    missing: bestYong.strengthVal >= 0.6 ? '寻人有望，线索渐现。注意' + bestYong.line.branch + '方及相关人员联系。' : '一时难寻，可能远走或有意避见。多方打探，不妨求助官方渠道。',
+    gacha: bestYong.strengthVal >= 0.6 ? '用神有力，抽卡运势不错，目标角色有望出货！规划好保底与预算，挑个状态好的时刻出手，见好就收、抽到就停。' : '用神偏弱，当前池子运气一般，容易歪或吃保底。建议攒石观望，等复刻或大保底再下池，切忌上头连氪；玩游戏，开心最重要。'
   };
 
   return {
     yongShenType: yongShenType,
-    yongShenDesc: RELATIVE_DESC[yongShenType] || '',
+    yongShenDesc: domain==='gacha' ? '妻财为用神：代表你想抽到的角色/奖励、以及抽卡所需的资源与花费。用神旺则出货有望，用神弱则容易歪或吃保底。' : (RELATIVE_DESC[yongShenType] || ''),
     analyzedLines: analyzed,
     bestYongShen: bestYong,
     shiAnalysis: shiAnalysis,
